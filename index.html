@@ -25,7 +25,7 @@
     .tabs { display: flex; background: #e2e8f0; padding: 0 20px; border-bottom: 2px solid var(--border); overflow-x: auto; }
     .tab-btn { background: none; border: none; padding: 12px 18px; font-weight: 600; color: #475569; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
     .tab-btn.active { color: var(--navy); border-bottom-color: var(--navy); background: #fff; }
-    .container { max-width: 1400px; margin: 20px auto; padding: 0 20px; }
+    .container { max-width: 1550px; margin: 20px auto; padding: 0 20px; }
     .card { background: var(--card); border-radius: 8px; padding: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); margin-bottom: 20px; border: 1px solid var(--border); }
     .hidden { display: none !important; }
     button { background: var(--blue); color: #fff; border: none; padding: 9px 15px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.88rem; }
@@ -34,22 +34,23 @@
     button.green { background: #15803d; }
     button.red { background: #b91c1c; }
     button.gray { background: #64748b; }
-    input, select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 5px; font-size: 0.88rem; width: 100%; }
+    input, select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 5px; font-size: 0.86rem; width: 100%; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 15px; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
-    label { display: block; font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 4px; text-transform: uppercase; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 0.75rem; font-weight: 700; color: #475569; margin-bottom: 4px; text-transform: uppercase; }
     .kpi-box { border: 1px solid var(--border); border-radius: 8px; padding: 16px; text-align: center; background: #f8fafc; }
     .kpi-title { font-size: 0.78rem; font-weight: 700; color: #64748b; text-transform: uppercase; }
     .kpi-val { font-size: 2rem; font-weight: 800; color: var(--navy); margin-top: 6px; }
     .kpi-val.green-txt { color: #15803d; }
     .kpi-val.orange-txt { color: #d97706; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
     th { background: var(--purple); color: #fff; padding: 9px 8px; text-align: left; white-space: nowrap; }
-    td { border-bottom: 1px solid var(--border); padding: 7px 8px; }
+    td { border-bottom: 1px solid var(--border); padding: 7px 8px; white-space: nowrap; }
     .st-asistencia { background-color: #fff2cc !important; color: #000 !important; font-weight: 600; }
     .st-inscrito { background-color: #d9ead3 !important; color: #000 !important; font-weight: 600; }
     .st-inviable { background-color: #b81a1a !important; color: #fff !important; font-weight: 600; }
+    .sibila-link { color: var(--blue); font-weight: 600; text-decoration: underline; }
     .links-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
     .link-card { display: block; text-align: center; padding: 10px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; color: var(--navy); font-weight: 600; text-decoration: none; font-size: 0.85rem; }
     .link-card:hover { background: #dbeafe; }
@@ -186,11 +187,31 @@
 
         <div class="form-grid">
           <div><label>Ejecutivo/a</label><input id="inEjecutivo" readonly style="background:#e2e8f0;" /></div>
+          <div><label>URL Sibila</label><input id="inUrlSibila" placeholder="https://..." /></div>
           <div><label>Nombre *</label><input id="inNombre" placeholder="Nombre del prospecto" /></div>
           <div><label>Teléfono *</label><input id="inTelefono" placeholder="10 dígitos" /></div>
           <div><label>Correo</label><input id="inCorreo" placeholder="correo@ejemplo.com" /></div>
           <div>
-            <label>Área de Interés</label>
+            <label>Marca</label>
+            <select id="inMarca" onchange="actualizarOpcionesCampus()">
+              <option value="">-- Seleccionar --</option>
+              <option value="ETAC">ETAC</option>
+              <option value="UVG">UVG</option>
+              <option value="UNEA">UNEA</option>
+              <option value="UTAN">UTAN</option>
+              <option value="UNIVERSIDAD LA CONCORDIA">UNIVERSIDAD LA CONCORDIA</option>
+              <option value="CEST">CEST</option>
+              <option value="CORBUSE">CORBUSE</option>
+            </select>
+          </div>
+          <div>
+            <label>Campus</label>
+            <select id="inCampus">
+              <option value="">-- Selecciona Marca --</option>
+            </select>
+          </div>
+          <div>
+            <label>Línea de Interés</label>
             <select id="inArea">
               <option value="">-- Seleccionar --</option>
               <option>Bachillerato</option>
@@ -239,15 +260,15 @@
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:10px; flex-wrap:wrap;">
           <h3 style="margin:0; color:var(--navy);">Registros Activos</h3>
-          <input id="filtroRetro" placeholder="Buscar por nombre, teléfono o carrera..." style="max-width:320px;" oninput="renderizarTodo()" />
+          <input id="filtroRetro" placeholder="Buscar por nombre, teléfono, marca, campus o carrera..." style="max-width:380px;" oninput="renderizarTodo()" />
         </div>
         <div style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
-                <th>FECHA</th><th>HORA</th><th>EJECUTIVO/A</th><th>NOMBRE</th><th>TELÉFONO</th>
-                <th>CORREO</th><th>ÁREA INTERÉS</th><th>MODALIDAD</th><th>CARRERA</th>
-                <th>PROM.</th><th>CICLO</th><th>ASESOR ASIGNADO</th><th>FECHA Y HORA CITA</th>
+                <th>FECHA</th><th>HORA</th><th>EJECUTIVO/A</th><th>URL SIBILA</th><th>NOMBRE</th><th>TELÉFONO</th>
+                <th>CORREO</th><th>MARCA</th><th>CAMPUS</th><th>LÍNEA DE INTERÉS</th><th>MODALIDAD</th><th>CARRERA</th>
+                <th>PROM.</th><th>CICLO</th><th>ASESOR ASIGNADO</th><th>FECHA Y HORA DE CITA</th>
                 <th>ESTATUS</th><th>ACC.</th>
               </tr>
             </thead>
@@ -265,9 +286,9 @@
           <table>
             <thead>
               <tr>
-                <th>FECHA</th><th>HORA</th><th>EJECUTIVO/A</th><th>NOMBRE</th><th>TELÉFONO</th>
-                <th>CORREO</th><th>ÁREA INTERÉS</th><th>MODALIDAD</th><th>CARRERA</th>
-                <th>PROM.</th><th>CICLO</th><th>ASESOR ASIGNADO</th><th>FECHA Y HORA CITA</th><th>ESTATUS</th>
+                <th>FECHA</th><th>HORA</th><th>EJECUTIVO/A</th><th>URL SIBILA</th><th>NOMBRE</th><th>TELÉFONO</th>
+                <th>CORREO</th><th>MARCA</th><th>CAMPUS</th><th>LÍNEA DE INTERÉS</th><th>MODALIDAD</th><th>CARRERA</th>
+                <th>PROM.</th><th>CICLO</th><th>ASESOR ASIGNADO</th><th>FECHA Y HORA DE CITA</th><th>ESTATUS</th>
               </tr>
             </thead>
             <tbody id="tbodyAsistencia"></tbody>
@@ -284,9 +305,9 @@
           <table>
             <thead>
               <tr>
-                <th>FECHA</th><th>HORA</th><th>EJECUTIVO/A</th><th>NOMBRE</th><th>TELÉFONO</th>
-                <th>CORREO</th><th>ÁREA INTERÉS</th><th>MODALIDAD</th><th>CARRERA</th>
-                <th>PROM.</th><th>CICLO</th><th>ASESOR ASIGNADO</th><th>FECHA Y HORA CITA</th><th>ESTATUS</th>
+                <th>FECHA</th><th>HORA</th><th>EJECUTIVO/A</th><th>URL SIBILA</th><th>NOMBRE</th><th>TELÉFONO</th>
+                <th>CORREO</th><th>MARCA</th><th>CAMPUS</th><th>LÍNEA DE INTERÉS</th><th>MODALIDAD</th><th>CARRERA</th>
+                <th>PROM.</th><th>CICLO</th><th>ASESOR ASIGNADO</th><th>FECHA Y HORA DE CITA</th><th>ESTATUS</th>
               </tr>
             </thead>
             <tbody id="tbodyInscrito"></tbody>
@@ -308,13 +329,23 @@
 
 <script>
   // === CONFIGURACIÓN DE TU REPOSITORIO PRIVADO ===
-  const GITHUB_USER = "BansheeH21"; // <-- CAMBIA ESTO POR TU USUARIO
+  const GITHUB_USER = "BansheeH21";
   const GITHUB_REPO = "libro-azul-db";
   const DB_FILE     = "bd_libro_azul.json";
   // ===============================================
 
   const MESES = ["ENERO","FEBRERO","MARZO","ABRIL","MAYO","JUNIO","JULIO","AGOSTO","SEPTIEMBRE","OCTUBRE","NOVIEMBRE","DICIEMBRE"];
   const LISTA_ESTATUS = ["Seguimiento","Cita Creada","Asistencia","Inscrito","CNA","ANC","Inviable"];
+
+  const CATALOGO_CAMPUS = {
+    "ETAC": ["CHALCO", "TLATELOLCO", "COACALCO", "TLALNEPANTLA", "TULANCINGO"],
+    "UVG": ["VILLAHERMOSA", "PICHUCALCO", "TUXTLA GUTIERREZ", "CAMPECHE", "COATZACOALCOS", "COMITAN"],
+    "UNEA": ["SALTILLO", "CHIHUAHUA", "FLORIDO", "ALAMAR", "AGUASCALIENTES", "QUERETARO", "MEXICALI"],
+    "UTAN": ["INDUSTRIAS", "HUASTECA", "SAUCITO", "CIUDAD VALLES", "TEQUIS"],
+    "UNIVERSIDAD LA CONCORDIA": ["FORUM INTERNACIONAL"],
+    "CEST": ["TAPACHULA"],
+    "CORBUSE": ["SANTA MONICA", "VALLE"]
+  };
 
   let fileSha = null;
   let db = {
@@ -372,6 +403,20 @@
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
     document.getElementById("tab-" + nombre).classList.remove("hidden");
     btn.classList.add("active");
+  }
+
+  function actualizarOpcionesCampus() {
+    const marca = document.getElementById("inMarca").value;
+    const selectCampus = document.getElementById("inCampus");
+    selectCampus.innerHTML = `<option value="">-- Seleccionar --</option>`;
+    if (marca && CATALOGO_CAMPUS[marca]) {
+      CATALOGO_CAMPUS[marca].forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = c;
+        selectCampus.appendChild(opt);
+      });
+    }
   }
 
   // === CONEXIÓN CON GITHUB API ===
@@ -503,9 +548,12 @@
       fecha,
       hora,
       ejecutivo: db.config.nombreCompleto,
+      urlSibila: document.getElementById("inUrlSibila").value.trim(),
       nombre,
       telefono,
       correo: document.getElementById("inCorreo").value.trim().toUpperCase(),
+      marca: document.getElementById("inMarca").value.trim().toUpperCase(),
+      campus: document.getElementById("inCampus").value.trim().toUpperCase(),
       area: document.getElementById("inArea").value,
       modalidad: document.getElementById("inModalidad").value,
       carrera: document.getElementById("inCarrera").value.trim().toUpperCase(),
@@ -525,9 +573,10 @@
   }
 
   function borrarFormulario() {
-    ["inNombre","inTelefono","inCorreo","inArea","inModalidad","inCarrera","inPromedio","inCiclo","inAsesor","inCita"].forEach(id => {
+    ["inUrlSibila","inNombre","inTelefono","inCorreo","inMarca","inArea","inModalidad","inCarrera","inPromedio","inCiclo","inAsesor","inCita"].forEach(id => {
       document.getElementById(id).value = "";
     });
+    actualizarOpcionesCampus();
     document.getElementById("inEstatus").value = "Seguimiento";
   }
 
@@ -537,7 +586,7 @@
     reg.estatus = nuevoEstatus;
     const up = nuevoEstatus.toUpperCase();
 
-    // Replica exacta de copiarSinDuplicados sin borrar historial de asistencia
+    // Pasa el registro completo (incluyendo URL Sibila, Marca y Campus) a Asistencia / Inscrito
     if (up === "ASISTENCIA") reg.enAsistencia = true;
     if (up === "INSCRITO") reg.enInscrito = true;
 
@@ -607,6 +656,35 @@
     return "";
   }
 
+  function formatearSibila(url) {
+    if (!url) return "";
+    if (/^https?:\/\//i.test(url)) {
+      return `<a class="sibila-link" href="${url}" target="_blank" rel="noopener">Abrir Sibila</a>`;
+    }
+    return url;
+  }
+
+  function construirCeldasFila(r, selectHtml) {
+    return `
+      <td>${r.fecha || ""}</td>
+      <td>${r.hora || ""}</td>
+      <td>${r.ejecutivo || ""}</td>
+      <td>${formatearSibila(r.urlSibila)}</td>
+      <td><strong>${r.nombre || ""}</strong></td>
+      <td>${r.telefono || ""}</td>
+      <td>${r.correo || ""}</td>
+      <td>${r.marca || ""}</td>
+      <td>${r.campus || ""}</td>
+      <td>${r.area || ""}</td>
+      <td>${r.modalidad || ""}</td>
+      <td>${r.carrera || ""}</td>
+      <td>${r.promedio || ""}</td>
+      <td>${r.ciclo || ""}</td>
+      <td>${r.asesor || ""}</td>
+      <td>${r.cita || ""}</td>
+      <td>${selectHtml}</td>`;
+  }
+
   function renderizarTodo() {
     const filtro = (document.getElementById("filtroRetro")?.value || "").toLowerCase();
     const tbodyRetro = document.getElementById("tbodyRetro");
@@ -624,16 +702,19 @@
       if (r.enInscrito) totalInsc++;
 
       const selectHtml = `<select class="${claseEstatus(r.estatus)}" onchange="cambiarEstatusRegistro(${r.id}, this.value)">
-        ${LISTA_ESTATUS.map(op => `<option ${op.toUpperCase() === r.estatus.toUpperCase() ? "selected" : ""}>${op}</option>`).join("")}
+        ${LISTA_ESTATUS.map(op => `<option ${op.toUpperCase() === (r.estatus || "").toUpperCase() ? "selected" : ""}>${op}</option>`).join("")}
       </select>`;
 
-      const celdasBase = `
-        <td>${r.fecha}</td><td>${r.hora}</td><td>${r.ejecutivo}</td><td><strong>${r.nombre}</strong></td>
-        <td>${r.telefono}</td><td>${r.correo}</td><td>${r.area}</td><td>${r.modalidad}</td>
-        <td>${r.carrera}</td><td>${r.promedio}</td><td>${r.ciclo}</td><td>${r.asesor}</td>
-        <td>${r.cita}</td><td>${selectHtml}</td>`;
+      const celdasBase = construirCeldasFila(r, selectHtml);
 
-      if (!filtro || r.nombre.toLowerCase().includes(filtro) || r.telefono.includes(filtro) || r.carrera.toLowerCase().includes(filtro)) {
+      const coincideFiltro = !filtro ||
+        (r.nombre || "").toLowerCase().includes(filtro) ||
+        (r.telefono || "").includes(filtro) ||
+        (r.marca || "").toLowerCase().includes(filtro) ||
+        (r.campus || "").toLowerCase().includes(filtro) ||
+        (r.carrera || "").toLowerCase().includes(filtro);
+
+      if (coincideFiltro) {
         const tr = document.createElement("tr");
         tr.innerHTML = celdasBase + `<td><button class="red" style="padding:3px 7px;" onclick="eliminarRegistro(${r.id})">X</button></td>`;
         tbodyRetro.appendChild(tr);
@@ -744,9 +825,15 @@
       </div>
       <div style="overflow-x:auto;">
         <table>
-          <thead><tr><th>FECHA</th><th>HORA</th><th>NOMBRE</th><th>TELÉFONO</th><th>ÁREA</th><th>MODALIDAD</th><th>CARRERA</th><th>CICLO</th><th>ESTATUS</th></tr></thead>
+          <thead>
+            <tr>
+              <th>FECHA</th><th>HORA</th><th>EJECUTIVO/A</th><th>URL SIBILA</th><th>NOMBRE</th><th>TELÉFONO</th>
+              <th>CORREO</th><th>MARCA</th><th>CAMPUS</th><th>LÍNEA DE INTERÉS</th><th>MODALIDAD</th><th>CARRERA</th>
+              <th>PROM.</th><th>CICLO</th><th>ASESOR ASIGNADO</th><th>FECHA Y HORA DE CITA</th><th>ESTATUS</th>
+            </tr>
+          </thead>
           <tbody>
-            ${h.registros.map(r => `<tr><td>${r.fecha}</td><td>${r.hora}</td><td>${r.nombre}</td><td>${r.telefono}</td><td>${r.area}</td><td>${r.modalidad}</td><td>${r.carrera}</td><td>${r.ciclo}</td><td class="${claseEstatus(r.estatus)}">${r.estatus}</td></tr>`).join("")}
+            ${h.registros.map(r => `<tr>${construirCeldasFila(r, `<span class="${claseEstatus(r.estatus)}" style="padding:2px 6px; border-radius:4px;">${r.estatus}</span>`)}</tr>`).join("")}
           </tbody>
         </table>
       </div>
@@ -758,14 +845,27 @@
     `).join("");
   }
 
-  // === EXPORTAR EXCEL MULTI-HOJA (.XLSX) ===
+  // === EXPORTAR EXCEL MULTI-HOJA (.XLSX) CON LAS 17 COLUMNAS ===
   function exportarExcelCompleto() {
     const wb = XLSX.utils.book_new();
     const mapFila = r => ({
-      FECHA: r.fecha, HORA: r.hora, "EJECUTIVO/A": r.ejecutivo, NOMBRE: r.nombre,
-      TELEFONO: r.telefono, CORREO: r.correo, "AREA DE INTERES": r.area, MODALIDAD: r.modalidad,
-      CARRERA: r.carrera, PROMEDIO: r.promedio, CICLO: r.ciclo, "ASESOR ASIGNADO": r.asesor,
-      "FECHA Y HORA DE CITA": r.cita, ESTATUS: r.estatus
+      "FECHA": r.fecha || "",
+      "HORA": r.hora || "",
+      "EJECUTIVO/A": r.ejecutivo || "",
+      "URL SIBILA": r.urlSibila || "",
+      "NOMBRE": r.nombre || "",
+      "TELEFONO": r.telefono || "",
+      "CORREO": r.correo || "",
+      "MARCA": r.marca || "",
+      "CAMPUS": r.campus || "",
+      "LINEA DE INTERES": r.area || "",
+      "MODALIDAD": r.modalidad || "",
+      "CARRERA": r.carrera || "",
+      "PROMEDIO": r.promedio || "",
+      "CICLO": r.ciclo || "",
+      "ASESOR ASIGNADO": r.asesor || "",
+      "FECHA Y HORA DE CITA": r.cita || "",
+      "ESTATUS": r.estatus || ""
     });
 
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(db.registros.map(mapFila)), "CUADRO DE RETRO");
@@ -774,7 +874,14 @@
 
     const histRows = [];
     db.historicos.forEach(h => {
-      histRows.push({ FECHA: h.periodo, HORA: `Meta Asist: ${h.metaAsist}`, "EJECUTIVO/A": `Asist: ${h.numAsist} (${h.avanceAsist})`, NOMBRE: `Meta Insc: ${h.metaInsc}`, TELEFONO: `Insc: ${h.numInsc} (${h.avanceInsc})`, CORREO: `Comisión: $${h.comision}` });
+      histRows.push({
+        "FECHA": h.periodo,
+        "HORA": `Meta Asist: ${h.metaAsist}`,
+        "EJECUTIVO/A": `Asist: ${h.numAsist} (${h.avanceAsist})`,
+        "URL SIBILA": `Meta Insc: ${h.metaInsc}`,
+        "NOMBRE": `Insc: ${h.numInsc} (${h.avanceInsc})`,
+        "TELEFONO": `Comisión: $${h.comision}`
+      });
       h.registros.forEach(r => histRows.push(mapFila(r)));
       histRows.push({});
     });
