@@ -50,6 +50,7 @@
     .st-asistencia { background-color: #fff2cc !important; color: #000 !important; font-weight: 600; }
     .st-inscrito { background-color: #d9ead3 !important; color: #000 !important; font-weight: 600; }
     .st-inviable { background-color: #b81a1a !important; color: #fff !important; font-weight: 600; }
+    .st-cancelada { background-color: #fce8e6 !important; color: #b91c1c !important; font-weight: 600; }
     .sibila-link { color: var(--blue); font-weight: 600; text-decoration: underline; }
     .links-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
     .link-card { display: block; text-align: center; padding: 10px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; color: var(--navy); font-weight: 600; text-decoration: none; font-size: 0.85rem; }
@@ -105,10 +106,10 @@
         <div class="card">
           <h3 style="margin-top:0; color:var(--navy);">Datos Telemarketer</h3>
           <div style="display:grid; gap:10px;">
-            <div><label>TMK Activo</label><input id="cfgTmkActivo" /></div>
-            <div><label>Nombre Completo (Ejecutivo/a)</label><input id="cfgNombreCompleto" /></div>
+            <div><label>TMK Activo</label><input id="cfgTmkActivo" oninput="this.value = this.value.toUpperCase()" /></div>
+            <div><label>Nombre Completo (Ejecutivo/a)</label><input id="cfgNombreCompleto" oninput="this.value = this.value.toUpperCase()" /></div>
             <div><label>No. Empleado</label><input id="cfgNumEmpleado" /></div>
-            <div><label>Correo Institucional</label><input id="cfgCorreo" /></div>
+            <div><label>Correo Institucional</label><input id="cfgCorreo" oninput="this.value = this.value.toUpperCase()" /></div>
           </div>
         </div>
         <div class="card">
@@ -116,7 +117,7 @@
           <div style="display:grid; gap:10px;">
             <div><label>Meta por Asistencia</label><input type="number" id="cfgMetaAsist" /></div>
             <div><label>Meta por Inscrito</label><input type="number" id="cfgMetaInsc" /></div>
-            <div><label>Periodo Activo (Ej. DICIEMBRE DE 2026)</label><input id="cfgPeriodo" /></div>
+            <div><label>Periodo Activo (Ej. DICIEMBRE DE 2026)</label><input id="cfgPeriodo" oninput="this.value = this.value.toUpperCase()" /></div>
             <button class="purple" style="margin-top:8px; padding:12px;" onclick="transferirDatosInicio()">GUARDAR DATOS Y ACTUALIZAR RESUMEN</button>
           </div>
         </div>
@@ -189,15 +190,15 @@
         </div>
 
         <div class="form-grid">
-          <div><label>Fecha</label><input id="" type="date"></div>
-          <div><label>Hora</label><input id="inHora" type="time"></div>
+          <div><label>Fecha</label><input id="inFecha" type="date" /></div>
+          <div><label>Hora</label><input id="inHora" type="time" /></div>
           <div><label>Ejecutivo/a</label><input id="inEjecutivo" readonly style="background:#e2e8f0;" /></div>
           <div><label>URL Sibila</label><input id="inUrlSibila" placeholder="https://..." /></div>
-          <div><label>Nombre *</label><input id="inNombre" placeholder="Nombre del prospecto" /></div>
+          <div><label>Nombre *</label><input id="inNombre" placeholder="Nombre del prospecto" oninput="this.value = this.value.toUpperCase()" /></div>
           <div><label>Teléfono *</label><input id="inTelefono" placeholder="10 dígitos" /></div>
-          <div><label>Correo</label><input id="inCorreo" placeholder="correo@ejemplo.com" /></div>
+          <div><label>Correo</label><input id="inCorreo" placeholder="correo@ejemplo.com" oninput="this.value = this.value.toUpperCase()" /></div>
           <div>
-            <label>Marca</label>
+            <label>Marca *</label>
             <select id="inMarca" onchange="actualizarOpcionesCampus()">
               <option value="">-- Seleccionar Marca --</option>
               <option value="ETAC">ETAC</option>
@@ -210,187 +211,160 @@
             </select>
           </div>
           <div>
-            <label>Campus</label>
-            <select id="inCampus">
-              <option value="">-- Selecciona Campus --</option>
-              <option>AGUASCALIENTES</option>
-              <option>ALAMAR</option>
-              <option>CAMPECHE</option>
-              <option>CHALCO</option>
-              <option>CHIHUAHUA</option>
-              <option>CIUDAD VALLES</option>
-              <option>COACALCO</option>
-              <option>COATZACOALCOS</option>
-              <option>COMITAN</option>
-              <option>FLORIDO</option>
-              <option>FORUM INTERNACIONAL</option>
-              <option>HUASTECA</option>
-              <option>INDUSTRIAS</option>
-              <option>MEXICALI</option>
-              <option>PICHUCALCO</option>
-              <option>QUERETARO</option>
-              <option>SALTILLO</option>
-              <option>SANTA MONICA</option>
-              <option>SAUCITO</option>
-              <option>TAPACHULA</option>
-              <option>TEQUIS</option>
-              <option>TULANCINGO</option>
-              <option>TUXTLA GUTIERREZ</option>
-              <option>VALLE</option>
-              <option">VILLAHERMOSA</option>
-            </select>
+            <label>Campus *</label>
+            <select id="inCampus"></select>
           </div>
           <div>
-            <label>Línea de Interés</label>
+            <label>Línea de Interés *</label>
             <select id="inArea">
               <option value="">-- Seleccionar --</option>
-              <option>Bachillerato</option>
-              <option>Licenciatura</option>
-              <option>Maestría</option>
+              <option value="BACHILLERATO">BACHILLERATO</option>
+              <option value="LICENCIATURA">LICENCIATURA</option>
+              <option value="MAESTRÍA">MAESTRÍA</option>
             </select>
           </div>
           <div>
             <label>Modalidad</label>
             <select id="inModalidad">
               <option value="">-- Seleccionar --</option>
-              <option>Presencial</option>
-              <option>Ejecutiva</option>
-              <option>Online</option>
+              <option value="PRESENCIAL">PRESENCIAL</option>
+              <option value="EJECUTIVA">EJECUTIVA</option>
+              <option value="ONLINE">ONLINE</option>
             </select>
           </div>
           <div>
             <label>Oferta Educativa</label>
-             <select id="inCarrera">
-              <option value="">-- Seleccionar Oferta Educativa--</option>
-              <option value="">///// BACHILLERATO /////</option>
-              <option>Bachillerato General</option>
-              <option value="">///// LICENCIATURAS /////</option>
-              <option>Administración de Empresas</option>
-              <option>Administración de Empresas Turísticas</option>
-              <option>Administración Pública</option>
-              <option>Arquitectura</option>
-              <option>Banca, Finanzas e Inversiones</option>
-              <option>Ciencias de la Comunicación</option>
-              <option>Ciencias de la Educación</option>
-              <option>Ciencias del Deporte</option>
-              <option>Comercio Internacional</option>
-              <option>Comunicación Digital</option>
-              <option>Contaduría Pública</option>
-              <option>Criminalística</option>
-              <option>Criminología</option>
-              <option>Cultura Física y Deportes</option>
-              <option>Derecho</option>
-              <option>Diseño Arquitectónico y de Interiores</option>
-              <option>Diseño de Animación Digital</option>
-              <option>Diseño Gráfico Digital</option>
-              <option>Diseño Gráfico y Animación Digital</option>
-              <option>Economía</option>
-              <option>Educación en la Enseñanza de Lenguas Extranjeras</option>
-              <option>Educación Física y el Deporte</option>
-              <option>Enfermería</option>
-              <option>Finanzas</option>
-              <option>Fisioterapia</option>
-              <option>Fisioterapia y Rehabilitación en el Deporte</option>
-              <option>Gastronomía</option>
-              <option>Historia</option>
-              <option>Informática</option>
-              <option>Ingeniería Civil</option>
-              <option>Ingeniería en Mantenimiento Industrial</option>
-              <option>Ingeniería en Mecatrónica</option>
-              <option>Ingeniería en Realidades Extendidas y Videojuegos</option>
-              <option>Ingeniería en Redes Computacionales</option>
-              <option>Ingeniería en Sistemas Computacionales</option>
-              <option>Ingeniería en Sistemas e Inteligencia Artificial</option>
-              <option>Ingeniería en Sistemas y Ciberseguridad</option>
-              <option>Ingeniería en Tecnologías de la Información</option>
-              <option>Ingeniería Industrial</option>
-              <option>Ingeniería Industrial Automotriz</option>
-              <option>Ingeniería Industrial en Logística</option>
-              <option>Inglés y Francés</option>
-              <option>Médico Estomatólogo</option>
-              <option>Mercadotecnia</option>
-              <option>Mercadotecnia Digital</option>
-              <option>Negocios de Entretenimiento</option>
-              <option>Negocios Digitales</option>
-              <option>Negocios Internacionales</option>
-              <option>Nutrición</option>
-              <option>Optometría</option>
-              <option>Pedagogía</option>
-              <option>Psicología</option>
-              <option>Psicología Clínica</option>
-              <option>Puericultura</option>
-              <option>Rehabilitación y Terapia Física</option>
-              <option>Tecnologías de la Información</option>
-              <option>Trabajo Social</option>
-              <option value="">///// MAESTRÍAS /////</option>
-              <option>Administración</option>
-              <option>Administración de Negocios (MBA)</option>
-              <option>Administración de Procesos Industriales</option>
-              <option>Administración de Recursos Humanos</option>
-              <option>Administración de Servicios de Salud</option>
-              <option>Administración e Inteligencia de Negocios</option>
-              <option>Administración Pública</option>
-              <option>Administración y Gestión de Proyectos</option>
-              <option>Alta Dirección</option>
-              <option>Ciencias de la Educación</option>
-              <option>Ciencias de la Educación con Formación Docencia e Investigación</option>
-              <option>Comercio Internacional y Aduanas</option>
-              <option>Comunicación Digital</option>
-              <option>Criminalística</option>
-              <option>Criminología</option>
-              <option>Derecho Civil</option>
-              <option>Derecho Constitucional y Amparo</option>
-              <option>Derecho Corporativo</option>
-              <option>Derecho Fiscal</option>
-              <option>Derecho Laboral</option>
-              <option>Derecho Penal</option>
-              <option>Dirección de Proyectos</option>
-              <option>Diseño y Comunicación Digital</option>
-              <option>Docencia</option>
-              <option>Educación</option>
-              <option>Educación con Orientación en Inteligencia Artificial</option>
-              <option>Estructuras</option>
-              <option>Finanzas</option>
-              <option>Finanzas Corporativas</option>
-              <option>Gestión de Instituciones Educativas</option>
-              <option>Gestión del Talento Humano</option>
-              <option>Ingeniería Industrial</option>
-              <option>Innovación Educativa</option>
-              <option>Juicios Orales</option>
-              <option>Logística y Cadena de Suministro</option>
-              <option>Mercadotecnia</option>
-              <option>Mercadotecnia Digital</option>
-              <option>Negocios Internacionales</option>
-              <option>Psicología Clínica</option>
-              <option>Psicología Organizacional</option>
-              <option>Seguridad e Higiene Industrial</option>
-              <option>Sistemas Computacionales</option>
-              <option>Tecnologías de la Información</option>
-              <option>Terapia Familiar</option>
+            <select id="inCarrera">
+              <option value="">-- Seleccionar Oferta Educativa --</option>
+              <option value="" disabled>///// BACHILLERATO /////</option>
+              <option value="BACHILLERATO GENERAL">BACHILLERATO GENERAL</option>
+              <option value="" disabled>///// LICENCIATURAS /////</option>
+              <option value="ADMINISTRACIÓN DE EMPRESAS">ADMINISTRACIÓN DE EMPRESAS</option>
+              <option value="ADMINISTRACIÓN DE EMPRESAS TURÍSTICAS">ADMINISTRACIÓN DE EMPRESAS TURÍSTICAS</option>
+              <option value="ADMINISTRACIÓN PÚBLICA">ADMINISTRACIÓN PÚBLICA</option>
+              <option value="ARQUITECTURA">ARQUITECTURA</option>
+              <option value="BANCA, FINANZAS E INVERSIONES">BANCA, FINANZAS E INVERSIONES</option>
+              <option value="CIENCIAS DE LA COMUNICACIÓN">CIENCIAS DE LA COMUNICACIÓN</option>
+              <option value="CIENCIAS DE LA EDUCACIÓN">CIENCIAS DE LA EDUCACIÓN</option>
+              <option value="CIENCIAS DEL DEPORTE">CIENCIAS DEL DEPORTE</option>
+              <option value="COMERCIO INTERNACIONAL">COMERCIO INTERNACIONAL</option>
+              <option value="COMUNICACIÓN DIGITAL">COMUNICACIÓN DIGITAL</option>
+              <option value="CONTADURÍA PÚBLICA">CONTADURÍA PÚBLICA</option>
+              <option value="CRIMINALÍSTICA">CRIMINALÍSTICA</option>
+              <option value="CRIMINOLOGÍA">CRIMINOLOGÍA</option>
+              <option value="CULTURA FÍSICA Y DEPORTES">CULTURA FÍSICA Y DEPORTES</option>
+              <option value="DERECHO">DERECHO</option>
+              <option value="DISEÑO ARQUITECTÓNICO Y DE INTERIORES">DISEÑO ARQUITECTÓNICO Y DE INTERIORES</option>
+              <option value="DISEÑO DE ANIMACIÓN DIGITAL">DISEÑO DE ANIMACIÓN DIGITAL</option>
+              <option value="DISEÑO GRÁFICO DIGITAL">DISEÑO GRÁFICO DIGITAL</option>
+              <option value="DISEÑO GRÁFICO Y ANIMACIÓN DIGITAL">DISEÑO GRÁFICO Y ANIMACIÓN DIGITAL</option>
+              <option value="ECONOMÍA">ECONOMÍA</option>
+              <option value="EDUCACIÓN EN LA ENSEÑANZA DE LENGUAS EXTRANJERAS">EDUCACIÓN EN LA ENSEÑANZA DE LENGUAS EXTRANJERAS</option>
+              <option value="EDUCACIÓN FÍSICA Y EL DEPORTE">EDUCACIÓN FÍSICA Y EL DEPORTE</option>
+              <option value="ENFERMERÍA">ENFERMERÍA</option>
+              <option value="FINANZAS">FINANZAS</option>
+              <option value="FISIOTERAPIA">FISIOTERAPIA</option>
+              <option value="FISIOTERAPIA Y REHABILITACIÓN EN EL DEPORTE">FISIOTERAPIA Y REHABILITACIÓN EN EL DEPORTE</option>
+              <option value="GASTRONOMÍA">GASTRONOMÍA</option>
+              <option value="HISTORIA">HISTORIA</option>
+              <option value="INFORMÁTICA">INFORMÁTICA</option>
+              <option value="INGENIERÍA CIVIL">INGENIERÍA CIVIL</option>
+              <option value="INGENIERÍA EN MANTENIMIENTO INDUSTRIAL">INGENIERÍA EN MANTENIMIENTO INDUSTRIAL</option>
+              <option value="INGENIERÍA EN MECATRÓNICA">INGENIERÍA EN MECATRÓNICA</option>
+              <option value="INGENIERÍA EN REALIDADES EXTENDIDAS Y VIDEOJUEGOS">INGENIERÍA EN REALIDADES EXTENDIDAS Y VIDEOJUEGOS</option>
+              <option value="INGENIERÍA EN REDES COMPUTACIONALES">INGENIERÍA EN REDES COMPUTACIONALES</option>
+              <option value="INGENIERÍA EN SISTEMAS COMPUTACIONALES">INGENIERÍA EN SISTEMAS COMPUTACIONALES</option>
+              <option value="INGENIERÍA EN SISTEMAS E INTELIGENCIA ARTIFICIAL">INGENIERÍA EN SISTEMAS E INTELIGENCIA ARTIFICIAL</option>
+              <option value="INGENIERÍA EN SISTEMAS Y CIBERSEGURIDAD">INGENIERÍA EN SISTEMAS Y CIBERSEGURIDAD</option>
+              <option value="INGENIERÍA EN TECNOLOGÍAS DE LA INFORMACIÓN">INGENIERÍA EN TECNOLOGÍAS DE LA INFORMACIÓN</option>
+              <option value="INGENIERÍA INDUSTRIAL">INGENIERÍA INDUSTRIAL</option>
+              <option value="INGENIERÍA INDUSTRIAL AUTOMOTRIZ">INGENIERÍA INDUSTRIAL AUTOMOTRIZ</option>
+              <option value="INGENIERÍA INDUSTRIAL EN LOGÍSTICA">INGENIERÍA INDUSTRIAL EN LOGÍSTICA</option>
+              <option value="INGLÉS Y FRANCÉS">INGLÉS Y FRANCÉS</option>
+              <option value="MÉDICO ESTOMATÓLOGO">MÉDICO ESTOMATÓLOGO</option>
+              <option value="MERCADOTECNIA">MERCADOTECNIA</option>
+              <option value="MERCADOTECNIA DIGITAL">MERCADOTECNIA DIGITAL</option>
+              <option value="NEGOCIOS DE ENTRETENIMIENTO">NEGOCIOS DE ENTRETENIMIENTO</option>
+              <option value="NEGOCIOS DIGITALES">NEGOCIOS DIGITALES</option>
+              <option value="NEGOCIOS INTERNACIONALES">NEGOCIOS INTERNACIONALES</option>
+              <option value="NUTRICIÓN">NUTRICIÓN</option>
+              <option value="OPTOMETRÍA">OPTOMETRÍA</option>
+              <option value="PEDAGOGÍA">PEDAGOGÍA</option>
+              <option value="PSICOLOGÍA">PSICOLOGÍA</option>
+              <option value="PSICOLOGÍA CLÍNICA">PSICOLOGÍA CLÍNICA</option>
+              <option value="PUERICULTURA">PUERICULTURA</option>
+              <option value="REHABILITACIÓN Y TERAPIA FÍSICA">REHABILITACIÓN Y TERAPIA FÍSICA</option>
+              <option value="TECNOLOGÍAS DE LA INFORMACIÓN">TECNOLOGÍAS DE LA INFORMACIÓN</option>
+              <option value="TRABAJO SOCIAL">TRABAJO SOCIAL</option>
+              <option value="" disabled>///// MAESTRÍAS /////</option>
+              <option value="ADMINISTRACIÓN">ADMINISTRACIÓN</option>
+              <option value="ADMINISTRACIÓN DE NEGOCIOS (MBA)">ADMINISTRACIÓN DE NEGOCIOS (MBA)</option>
+              <option value="ADMINISTRACIÓN DE PROCESOS INDUSTRIALES">ADMINISTRACIÓN DE PROCESOS INDUSTRIALES</option>
+              <option value="ADMINISTRACIÓN DE RECURSOS HUMANOS">ADMINISTRACIÓN DE RECURSOS HUMANOS</option>
+              <option value="ADMINISTRACIÓN DE SERVICIOS DE SALUD">ADMINISTRACIÓN DE SERVICIOS DE SALUD</option>
+              <option value="ADMINISTRACIÓN E INTELIGENCIA DE NEGOCIOS">ADMINISTRACIÓN E INTELIGENCIA DE NEGOCIOS</option>
+              <option value="ADMINISTRACIÓN PÚBLICA">ADMINISTRACIÓN PÚBLICA</option>
+              <option value="ADMINISTRACIÓN Y GESTIÓN DE PROYECTOS">ADMINISTRACIÓN Y GESTIÓN DE PROYECTOS</option>
+              <option value="ALTA DIRECCIÓN">ALTA DIRECCIÓN</option>
+              <option value="CIENCIAS DE LA EDUCACIÓN">CIENCIAS DE LA EDUCACIÓN</option>
+              <option value="CIENCIAS DE LA EDUCACIÓN CON FORMACIÓN DOCENCIA E INVESTIGACIÓN">CIENCIAS DE LA EDUCACIÓN CON FORMACIÓN DOCENCIA E INVESTIGACIÓN</option>
+              <option value="COMERCIO INTERNACIONAL Y ADUANAS">COMERCIO INTERNACIONAL Y ADUANAS</option>
+              <option value="COMUNICACIÓN DIGITAL">COMUNICACIÓN DIGITAL</option>
+              <option value="CRIMINALÍSTICA">CRIMINALÍSTICA</option>
+              <option value="CRIMINOLOGÍA">CRIMINOLOGÍA</option>
+              <option value="DERECHO CIVIL">DERECHO CIVIL</option>
+              <option value="DERECHO CONSTITUCIONAL Y AMPARO">DERECHO CONSTITUCIONAL Y AMPARO</option>
+              <option value="DERECHO CORPORATIVO">DERECHO CORPORATIVO</option>
+              <option value="DERECHO FISCAL">DERECHO FISCAL</option>
+              <option value="DERECHO LABORAL">DERECHO LABORAL</option>
+              <option value="DERECHO PENAL">DERECHO PENAL</option>
+              <option value="DIRECCIÓN DE PROYECTOS">DIRECCIÓN DE PROYECTOS</option>
+              <option value="DISEÑO Y COMUNICACIÓN DIGITAL">DISEÑO Y COMUNICACIÓN DIGITAL</option>
+              <option value="DOCENCIA">DOCENCIA</option>
+              <option value="EDUCACIÓN">EDUCACIÓN</option>
+              <option value="EDUCACIÓN CON ORIENTACIÓN EN INTELIGENCIA ARTIFICIAL">EDUCACIÓN CON ORIENTACIÓN EN INTELIGENCIA ARTIFICIAL</option>
+              <option value="ESTRUCTURAS">ESTRUCTURAS</option>
+              <option value="FINANZAS">FINANZAS</option>
+              <option value="FINANZAS CORPORATIVAS">FINANZAS CORPORATIVAS</option>
+              <option value="GESTIÓN DE INSTITUCIONES EDUCATIVAS">GESTIÓN DE INSTITUCIONES EDUCATIVAS</option>
+              <option value="GESTIÓN DEL TALENTO HUMANO">GESTIÓN DEL TALENTO HUMANO</option>
+              <option value="INGENIERÍA INDUSTRIAL">INGENIERÍA INDUSTRIAL</option>
+              <option value="INNOVACIÓN EDUCATIVA">INNOVACIÓN EDUCATIVA</option>
+              <option value="JUICIOS ORALES">JUICIOS ORALES</option>
+              <option value="LOGÍSTICA Y CADENA DE SUMINISTRO">LOGÍSTICA Y CADENA DE SUMINISTRO</option>
+              <option value="MERCADOTECNIA">MERCADOTECNIA</option>
+              <option value="MERCADOTECNIA DIGITAL">MERCADOTECNIA DIGITAL</option>
+              <option value="NEGOCIOS INTERNACIONALES">NEGOCIOS INTERNACIONALES</option>
+              <option value="PSICOLOGÍA CLÍNICA">PSICOLOGÍA CLÍNICA</option>
+              <option value="PSICOLOGÍA ORGANIZACIONAL">PSICOLOGÍA ORGANIZACIONAL</option>
+              <option value="SEGURIDAD E HIGIENE INDUSTRIAL">SEGURIDAD E HIGIENE INDUSTRIAL</option>
+              <option value="SISTEMAS COMPUTACIONALES">SISTEMAS COMPUTACIONALES</option>
+              <option value="TECNOLOGÍAS DE LA INFORMACIÓN">TECNOLOGÍAS DE LA INFORMACIÓN</option>
+              <option value="TERAPIA FAMILIAR">TERAPIA FAMILIAR</option>
             </select>
           </div>
-          <div><label>Promedio</label><input id="inPromedio" placeholder="Ej. 8.5" /></div>
+          <div><label>Promedio</label><input id="inPromedio" placeholder="Ej. 8.5" oninput="this.value = this.value.toUpperCase()" /></div>
           <div>
             <label>Ciclo</label>
             <select id="inCiclo">
               <option value="">-- Seleccionar --</option>
-              <option>27-1</option><option>27-1.5</option><option>27-2</option>
-              <option>27-2.5</option><option>27-3</option><option>27-3.5</option>
+              <option value="27-1">27-1</option><option value="27-1.5">27-1.5</option><option value="27-2">27-2</option>
+              <option value="27-2.5">27-2.5</option><option value="27-3">27-3</option><option value="27-3.5">27-3.5</option>
             </select>
           </div>
-          <div><label>Asesor Asignado</label><input id="inAsesor" placeholder="Nombre asesor" /></div>
-          <div><label>Fecha y Hora de Cita</label><input id="inCita" placeholder="Ej. 16/12/2026 11:00" /></div>
+          <div><label>Asesor Asignado</label><input id="inAsesor" placeholder="Nombre asesor" oninput="this.value = this.value.toUpperCase()" /></div>
+          <div><label>Fecha y Hora de Cita</label><input id="inCita" placeholder="Ej. 16/12/2026 11:00" oninput="this.value = this.value.toUpperCase()" /></div>
           <div>
             <label>Estatus</label>
             <select id="inEstatus">
-              <option>Seguimiento</option>
-              <option>Cita Creada</option>
-              <option>Asistencia</option>
-              <option>Inscrito</option>
-              <option>CNA</option>
-              <option>ANC</option>
-              <option>Inviable</option>
-              <option>Cancelada</option>
+              <option value="SEGUIMIENTO">SEGUIMIENTO</option>
+              <option value="CITA CREADA">CITA CREADA</option>
+              <option value="ASISTENCIA">ASISTENCIA</option>
+              <option value="INSCRITO">INSCRITO</option>
+              <option value="CNA">CNA</option>
+              <option value="ANC">ANC</option>
+              <option value="INVIABLE">INVIABLE</option>
+              <option value="CANCELADA">CANCELADA</option>
             </select>
           </div>
         </div>
@@ -471,10 +445,54 @@
   const GITHUB_USER = "BansheeH21";
   const GITHUB_REPO = "libro-azul-db";
   const DB_FILE     = "bd_libro_azul.json";
-  // ===============================================
+
+  // === REGLAS DE VALIDACIÓN Y VALORES POR DEFECTO ===
+  // 1. Campos que SIEMPRE son obligatorios sin importar el estatus:
+  const CAMPOS_SIEMPRE_OBLIGATORIOS = ["nombre", "telefono", "marca", "campus", "area"];
+
+  // 2. Campos adicionales obligatorios según el ESTATUS elegido:
+  const CAMPOS_OBLIGATORIOS_POR_ESTATUS = {
+    "SEGUIMIENTO": [],
+    "CITA CREADA": ["modalidad", "carrera", "ciclo", "asesor", "cita"],
+    "ASISTENCIA":  ["modalidad", "carrera", "ciclo", "asesor", "cita"],
+    "INSCRITO":    ["modalidad", "carrera", "ciclo", "asesor", "cita"],
+    "CNA":         [],
+    "ANC":         [],
+    "INVIABLE":    [],
+    "CANCELADA":   []
+  };
+
+  // 3. Valores automáticos cuando un campo opcional se deja vacío:
+  const VALORES_POR_DEFECTO = {
+    urlSibila: "SIN URL",
+    correo:    "SIN CORREO",
+    modalidad: "SIN DEFINIR",
+    carrera:   "SIN DEFINIR",
+    promedio:  "N/A",
+    ciclo:     "PENDIENTE",
+    asesor:    "SIN ASIGNAR",
+    cita:      "SIN CITA"
+  };
+
+  const ETIQUETAS_CAMPOS = {
+    nombre:    "NOMBRE",
+    telefono:  "TELÉFONO",
+    marca:     "MARCA",
+    campus:    "CAMPUS",
+    area:      "LÍNEA DE INTERÉS",
+    urlSibila: "URL SIBILA",
+    correo:    "CORREO",
+    modalidad: "MODALIDAD",
+    carrera:   "OFERTA EDUCATIVA",
+    promedio:  "PROMEDIO",
+    ciclo:     "CICLO",
+    asesor:    "ASESOR ASIGNADO",
+    cita:      "FECHA Y HORA DE CITA"
+  };
+  // ===================================================
 
   const MESES = ["ENERO","FEBRERO","MARZO","ABRIL","MAYO","JUNIO","JULIO","AGOSTO","SEPTIEMBRE","OCTUBRE","NOVIEMBRE","DICIEMBRE"];
-  const LISTA_ESTATUS = ["Seguimiento","Cita Creada","Asistencia","Inscrito","CNA","ANC","Inviable"];
+  const LISTA_ESTATUS = ["SEGUIMIENTO","CITA CREADA","ASISTENCIA","INSCRITO","CNA","ANC","INVIABLE","CANCELADA"];
 
   const CATALOGO_CAMPUS = {
     "ETAC": ["CHALCO", "COACALCO", "TULANCINGO"],
@@ -485,6 +503,8 @@
     "CEST": ["TAPACHULA"],
     "CORBUSE": ["SANTA MONICA", "VALLE"]
   };
+
+  const TODOS_LOS_CAMPUS = Object.values(CATALOGO_CAMPUS).flat().sort();
 
   let fileSha = null;
   let db = {
@@ -514,6 +534,7 @@
   }
 
   window.onload = () => {
+    actualizarOpcionesCampus();
     if (sessionStorage.getItem("gh_pat")) abrirApp();
   };
 
@@ -547,15 +568,14 @@
   function actualizarOpcionesCampus() {
     const marca = document.getElementById("inMarca").value;
     const selectCampus = document.getElementById("inCampus");
-    selectCampus.innerHTML = `<option value="">-- Seleccionar --</option>`;
-    if (marca && CATALOGO_CAMPUS[marca]) {
-      CATALOGO_CAMPUS[marca].forEach(c => {
-        const opt = document.createElement("option");
-        opt.value = c;
-        opt.textContent = c;
-        selectCampus.appendChild(opt);
-      });
-    }
+    selectCampus.innerHTML = `<option value="">-- Selecciona Campus --</option>`;
+    const lista = (marca && CATALOGO_CAMPUS[marca]) ? CATALOGO_CAMPUS[marca] : TODOS_LOS_CAMPUS;
+    lista.forEach(c => {
+      const opt = document.createElement("option");
+      opt.value = c;
+      opt.textContent = c;
+      selectCampus.appendChild(opt);
+    });
   }
 
   // === CONEXIÓN CON GITHUB API ===
@@ -633,7 +653,7 @@
     db.config.tmkActivo = document.getElementById("cfgTmkActivo").value.trim().toUpperCase();
     db.config.nombreCompleto = document.getElementById("cfgNombreCompleto").value.trim().toUpperCase();
     db.config.numEmpleado = document.getElementById("cfgNumEmpleado").value.trim();
-    db.config.correo = document.getElementById("cfgCorreo").value.trim();
+    db.config.correo = document.getElementById("cfgCorreo").value.trim().toUpperCase();
     db.config.metaAsist = Number(document.getElementById("cfgMetaAsist").value) || 0;
     db.config.metaInsc = Number(document.getElementById("cfgMetaInsc").value) || 0;
     db.config.periodo = document.getElementById("cfgPeriodo").value.trim().toUpperCase();
@@ -669,54 +689,90 @@
     return Math.round((baseAsist * obtenerFactorComision(cumplAsist)) + (baseInsc * obtenerFactorComision(cumplInsc)));
   }
 
-  // === REGISTRO Y CAMBIO DE ESTATUS ===
+  // === REGISTRO CON VALIDACIÓN OBLIGATORIA, MAYÚSCULAS Y VALORES POR DEFECTO ===
   function registrarCuadro() {
-    const nombre = document.getElementById("inNombre").value.trim().toUpperCase();
-    const telefono = document.getElementById("inTelefono").value.trim();
-    if (!nombre || !telefono || isNaN(telefono)) {
-      return alert("Faltan campos obligatorios por llenar (Nombre y Teléfono).");
+    const estatus = document.getElementById("inEstatus").value.trim().toUpperCase();
+    const rawUrlSibila = document.getElementById("inUrlSibila").value.trim();
+
+    const captura = {
+      nombre:    document.getElementById("inNombre").value.trim().toUpperCase(),
+      telefono:  document.getElementById("inTelefono").value.trim(),
+      correo:    document.getElementById("inCorreo").value.trim().toUpperCase(),
+      marca:     document.getElementById("inMarca").value.trim().toUpperCase(),
+      campus:    document.getElementById("inCampus").value.trim().toUpperCase(),
+      area:      document.getElementById("inArea").value.trim().toUpperCase(),
+      modalidad: document.getElementById("inModalidad").value.trim().toUpperCase(),
+      carrera:   document.getElementById("inCarrera").value.trim().toUpperCase(),
+      promedio:  document.getElementById("inPromedio").value.trim().toUpperCase(),
+      ciclo:     document.getElementById("inCiclo").value.trim().toUpperCase(),
+      asesor:    document.getElementById("inAsesor").value.trim().toUpperCase(),
+      cita:      document.getElementById("inCita").value.trim().toUpperCase()
+    };
+
+    // 1. Validar los 5 campos obligatorios fijos (Nombre, Teléfono, Marca, Campus, Línea de Interés)
+    const faltantesFijos = CAMPOS_SIEMPRE_OBLIGATORIOS.filter(c => !captura[c]);
+    if (faltantesFijos.length > 0) {
+      const lista = faltantesFijos.map(c => ETIQUETAS_CAMPOS[c]).join(", ");
+      return alert(`No se puede registrar. Faltan los siguientes campos obligatorios:\n\n• ${lista}`);
     }
-    
+
+    if (!/^\d+$/.test(captura.telefono)) {
+      return alert("El campo TELÉFONO debe contener únicamente números (sin espacios ni letras).");
+    }
+
+    // 2. Validar campos condicionales según el ESTATUS elegido
+    const requeridosEstatus = CAMPOS_OBLIGATORIOS_POR_ESTATUS[estatus] || [];
+    const faltantesEstatus = requeridosEstatus.filter(campo => {
+      if (campo === "urlSibila") return !rawUrlSibila;
+      return !captura[campo];
+    });
+
+    if (faltantesEstatus.length > 0) {
+      const listaEst = faltantesEstatus.map(c => ETIQUETAS_CAMPOS[c] || c.toUpperCase()).join(", ");
+      return alert(`Para registrar con estatus "${estatus}", también debes llenar:\n\n• ${listaEst}`);
+    }
+
+    // 3. Fecha y Hora (si no se seleccionan, toma fecha y hora actual)
     const ahora = new Date();
-    const fecha = ahora.toLocaleDateString("es-MX", { day: "2-digit", month: "2-digit", year: "numeric" });
-    const fagenda = document.getElementById("").value.trim();
-    if(!fagenda.value){
-      fagenda = fecha;
+    const fechaInput = document.getElementById("inFecha").value.trim();
+    let fechaFinal = ahora.toLocaleDateString("es-MX", { day: "2-digit", month: "2-digit", year: "numeric" });
+    if (fechaInput) {
+      const partesF = fechaInput.split("-");
+      if (partesF.length === 3) fechaFinal = `${partesF[2]}/${partesF[1]}/${partesF[0]}`;
     }
-    const hora = ahora.toTimeString().slice(0, 8);
-    const hagenda = document.getElementById("inHora").value.trim();
-    if(!hagenda.value)
-    {
-      hagenda = hora;
+
+    const horaInput = document.getElementById("inHora").value.trim();
+    let horaFinal = ahora.toTimeString().slice(0, 8);
+    if (horaInput) {
+      horaFinal = horaInput.length === 5 ? `${horaInput}:00` : horaInput;
     }
-    const prom = document.getElementById("inPromedio").value.trim();
-    if(!prom.value)
-    {
-      prom = "N/A";
-    }
-    const estatus = document.getElementById("inEstatus").value;
+
+    // 4. URL Sibila (conserva enlace original si es http/https; si está vacío pone el valor por defecto)
+    const urlFinal = rawUrlSibila
+      ? (/^https?:\/\//i.test(rawUrlSibila) ? rawUrlSibila : rawUrlSibila.toUpperCase())
+      : VALORES_POR_DEFECTO.urlSibila.toUpperCase();
 
     const nuevo = {
       id: Date.now(),
-      fagenda,
-      hagenda,
-      ejecutivo: db.config.nombreCompleto,
-      urlSibila: document.getElementById("inUrlSibila").value.trim(),
-      nombre,
-      telefono,
-      correo: document.getElementById("inCorreo").value.trim().toUpperCase(),
-      marca: document.getElementById("inMarca").value.trim().toUpperCase(),
-      campus: document.getElementById("inCampus").value.trim().toUpperCase(),
-      area: document.getElementById("inArea").value,
-      modalidad: document.getElementById("inModalidad").value,
-      carrera: document.getElementById("inCarrera").value.trim().toUpperCase(),
-      prom,
-      ciclo: document.getElementById("inCiclo").value,
-      asesor: document.getElementById("inAsesor").value.trim().toUpperCase(),
-      cita: document.getElementById("inCita").value.trim(),
+      fecha:     fechaFinal,
+      hora:      horaFinal,
+      ejecutivo: (db.config.nombreCompleto || "SIN EJECUTIVO").toUpperCase(),
+      urlSibila: urlFinal,
+      nombre:    captura.nombre,
+      telefono:  captura.telefono,
+      correo:    captura.correo    || VALORES_POR_DEFECTO.correo.toUpperCase(),
+      marca:     captura.marca,
+      campus:    captura.campus,
+      area:      captura.area,
+      modalidad: captura.modalidad || VALORES_POR_DEFECTO.modalidad.toUpperCase(),
+      carrera:   captura.carrera   || VALORES_POR_DEFECTO.carrera.toUpperCase(),
+      promedio:  captura.promedio  || VALORES_POR_DEFECTO.promedio.toUpperCase(),
+      ciclo:     captura.ciclo     || VALORES_POR_DEFECTO.ciclo.toUpperCase(),
+      asesor:    captura.asesor    || VALORES_POR_DEFECTO.asesor.toUpperCase(),
+      cita:      captura.cita      || VALORES_POR_DEFECTO.cita.toUpperCase(),
       estatus,
-      enAsistencia: estatus.toUpperCase() === "ASISTENCIA",
-      enInscrito: estatus.toUpperCase() === "INSCRITO"
+      enAsistencia: estatus === "ASISTENCIA",
+      enInscrito:   estatus === "INSCRITO"
     };
 
     db.registros.push(nuevo);
@@ -726,20 +782,19 @@
   }
 
   function borrarFormulario() {
-    ["inFecha",inHora,"inUrlSibila","inNombre","inTelefono","inCorreo","inMarca","inArea","inModalidad","inCarrera","inPromedio","inCiclo","inAsesor","inCita"].forEach(id => {
+    ["inFecha","inHora","inUrlSibila","inNombre","inTelefono","inCorreo","inMarca","inArea","inModalidad","inCarrera","inPromedio","inCiclo","inAsesor","inCita"].forEach(id => {
       document.getElementById(id).value = "";
     });
     actualizarOpcionesCampus();
-    document.getElementById("inEstatus").value = "Seguimiento";
+    document.getElementById("inEstatus").value = "SEGUIMIENTO";
   }
 
   function cambiarEstatusRegistro(id, nuevoEstatus) {
     const reg = db.registros.find(r => r.id === id);
     if (!reg) return;
-    reg.estatus = nuevoEstatus;
     const up = nuevoEstatus.toUpperCase();
+    reg.estatus = up;
 
-    // Pasa el registro completo (incluyendo URL Sibila, Marca y Campus) a Asistencia / Inscrito
     if (up === "ASISTENCIA") reg.enAsistencia = true;
     if (up === "INSCRITO") reg.enInscrito = true;
 
@@ -797,250 +852,3 @@
       cPorcAsist: cMetaAsist > 0 ? cNumAsist / cMetaAsist : 0,
       cMetaInsc,
       cNumInsc,
-      cPorcInsc: cMetaInsc > 0 ? cNumInsc / cMetaInsc : 0
-    };
-  }
-
-  function claseEstatus(st) {
-    const u = (st || "").toUpperCase();
-    if (u === "ASISTENCIA") return "st-asistencia";
-    if (u === "INSCRITO") return "st-inscrito";
-    if (u === "INVIABLE") return "st-inviable";
-    return "";
-  }
-
-  function formatearSibila(url) {
-    if (!url) return "";
-    if (/^https?:\/\//i.test(url)) {
-      return `<a class="sibila-link" href="${url}" target="_blank" rel="noopener">Abrir Sibila</a>`;
-    }
-    return url;
-  }
-
-  function construirCeldasFila(r, selectHtml) {
-    return `
-      <td>${r.fecha || ""}</td>
-      <td>${r.hora || ""}</td>
-      <td>${r.ejecutivo || ""}</td>
-      <td>${formatearSibila(r.urlSibila)}</td>
-      <td><strong>${r.nombre || ""}</strong></td>
-      <td>${r.telefono || ""}</td>
-      <td>${r.correo || ""}</td>
-      <td>${r.marca || ""}</td>
-      <td>${r.campus || ""}</td>
-      <td>${r.area || ""}</td>
-      <td>${r.modalidad || ""}</td>
-      <td>${r.carrera || ""}</td>
-      <td>${r.promedio || ""}</td>
-      <td>${r.ciclo || ""}</td>
-      <td>${r.asesor || ""}</td>
-      <td>${r.cita || ""}</td>
-      <td>${selectHtml}</td>`;
-  }
-
-  function renderizarTodo() {
-    const filtro = (document.getElementById("filtroRetro")?.value || "").toLowerCase();
-    const tbodyRetro = document.getElementById("tbodyRetro");
-    const tbodyAsist = document.getElementById("tbodyAsistencia");
-    const tbodyInsc  = document.getElementById("tbodyInscrito");
-    tbodyRetro.innerHTML = "";
-    tbodyAsist.innerHTML = "";
-    tbodyInsc.innerHTML  = "";
-
-    let totalAsist = 0;
-    let totalInsc = 0;
-
-    db.registros.forEach(r => {
-      if (r.enAsistencia) totalAsist++;
-      if (r.enInscrito) totalInsc++;
-
-      const selectHtml = `<select class="${claseEstatus(r.estatus)}" onchange="cambiarEstatusRegistro(${r.id}, this.value)">
-        ${LISTA_ESTATUS.map(op => `<option ${op.toUpperCase() === (r.estatus || "").toUpperCase() ? "selected" : ""}>${op}</option>`).join("")}
-      </select>`;
-
-      const celdasBase = construirCeldasFila(r, selectHtml);
-
-      const coincideFiltro = !filtro ||
-        (r.nombre || "").toLowerCase().includes(filtro) ||
-        (r.telefono || "").includes(filtro) ||
-        (r.marca || "").toLowerCase().includes(filtro) ||
-        (r.campus || "").toLowerCase().includes(filtro) ||
-        (r.carrera || "").toLowerCase().includes(filtro);
-
-      if (coincideFiltro) {
-        const tr = document.createElement("tr");
-        tr.innerHTML = celdasBase + `<td><button class="red" style="padding:3px 7px;" onclick="eliminarRegistro(${r.id})">X</button></td>`;
-        tbodyRetro.appendChild(tr);
-      }
-
-      if (r.enAsistencia) {
-        const trA = document.createElement("tr");
-        trA.innerHTML = celdasBase;
-        tbodyAsist.appendChild(trA);
-      }
-
-      if (r.enInscrito) {
-        const trI = document.createElement("tr");
-        trI.innerHTML = celdasBase;
-        tbodyInsc.appendChild(trI);
-      }
-    });
-
-    // Actualizar RESUMEN
-    const metaA = db.config.metaAsist;
-    const metaI = db.config.metaInsc;
-    const avA = metaA > 0 ? (totalAsist / metaA) * 100 : 0;
-    const avI = metaI > 0 ? (totalInsc / metaI) * 100 : 0;
-    const comision = calcularComisionMensual(metaA, totalAsist, metaI, totalInsc);
-
-    document.getElementById("resTmkLabel").textContent = `TMK: ${db.config.tmkActivo}`;
-    document.getElementById("resPeriodoLabel").textContent = `PERIODO: ${db.config.periodo}`;
-    document.getElementById("resComisionLabel").textContent = `COMISIÓN ESTIMADA: $${comision.toLocaleString("es-MX")}`;
-    document.getElementById("resMetaAsist").textContent = metaA;
-    document.getElementById("resNumAsist").textContent = totalAsist;
-    document.getElementById("resPorcAsist").textContent = avA.toFixed(1) + "%";
-    document.getElementById("resMetaInsc").textContent = metaI;
-    document.getElementById("resNumInsc").textContent = totalInsc;
-    document.getElementById("resPorcInsc").textContent = avI.toFixed(1) + "%";
-
-    const partesPeriodo = db.config.periodo.split(" DE ");
-    const mesRef = partesPeriodo[0] || MESES[new Date().getMonth()];
-    const anioRef = Number(partesPeriodo[1]) || new Date().getFullYear();
-    const cuatri = calcularCuatrimestral(mesRef, anioRef);
-    document.getElementById("resCuatriAsist").textContent = (cuatri.cPorcAsist * 100).toFixed(1) + "%";
-    document.getElementById("resCuatriInsc").textContent = (cuatri.cPorcInsc * 100).toFixed(1) + "%";
-
-    renderizarHistoricos();
-  }
-
-  // === CIERRE DE MES (GuardarMes) ===
-  function cerrarMes() {
-    if (db.registros.length === 0) {
-      return alert("No hay registros en CUADRO DE RETRO para archivar.");
-    }
-    const periodo = db.config.periodo;
-    if (!confirm(`Se archivarán ${db.registros.length} registros de ${periodo} y se limpiarán las hojas actuales. ¿Continuar?`)) return;
-
-    const metaA = db.config.metaAsist;
-    const numA = db.registros.filter(r => r.enAsistencia).length;
-    const metaI = db.config.metaInsc;
-    const numI = db.registros.filter(r => r.enInscrito).length;
-    const comision = calcularComisionMensual(metaA, numA, metaI, numI);
-
-    const cierreObj = {
-      periodo,
-      metaAsist: metaA,
-      numAsist: numA,
-      avanceAsist: metaA > 0 ? ((numA / metaA) * 100).toFixed(1) + "%" : "0.0%",
-      metaInsc: metaI,
-      numInsc: numI,
-      avanceInsc: metaI > 0 ? ((numI / metaI) * 100).toFixed(1) + "%" : "0.0%",
-      comision,
-      registros: JSON.parse(JSON.stringify(db.registros)),
-      cuatrimestre: null
-    };
-
-    db.historicos.push(cierreObj);
-
-    const partes = periodo.split(" DE ");
-    const mesCerrado = partes[0];
-    const anioCerrado = Number(partes[1]);
-    const cuatri = calcularCuatrimestral(mesCerrado, anioCerrado);
-    if (cuatri.esFin) {
-      cierreObj.cuatrimestre = cuatri;
-    }
-
-    // Limpiar activos y avanzar mes
-    db.registros = [];
-    const idxMes = MESES.indexOf(mesCerrado);
-    const sigMes = MESES[(idxMes + 1) % 12];
-    const sigAnio = idxMes === 11 ? anioCerrado + 1 : anioCerrado;
-    db.config.periodo = `${sigMes} DE ${sigAnio}`;
-
-    cargarConfigEnUI();
-    renderizarTodo();
-    guardarEnGitHub();
-    alert(`Cierre de ${periodo} guardado correctamente.\nComisión obtenida: $${comision.toLocaleString("es-MX")}`);
-  }
-
-  function renderizarHistoricos() {
-    const cont = document.getElementById("contenedorHistoricos");
-    if (db.historicos.length === 0) {
-      cont.innerHTML = "<p style='color:#64748b;'>Aún no hay meses cerrados en CUADROS HISTÓRICOS.</p>";
-      return;
-    }
-    cont.innerHTML = db.historicos.map(h => `
-      <div class="hist-header">
-        <span>${h.periodo}</span>
-        <span>Meta Asist: ${h.metaAsist} | No. Asist: ${h.numAsist} (${h.avanceAsist})</span>
-        <span>Meta Insc: ${h.metaInsc} | No. Insc: ${h.numInsc} (${h.avanceInsc})</span>
-        <span style="color:#15803d;">Comisión: $${h.comision.toLocaleString("es-MX")}</span>
-      </div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>FECHA</th><th>HORA</th><th>EJECUTIVO/A</th><th>URL SIBILA</th><th>NOMBRE</th><th>TELÉFONO</th>
-              <th>CORREO</th><th>MARCA</th><th>CAMPUS</th><th>LÍNEA DE INTERÉS</th><th>MODALIDAD</th><th>CARRERA</th>
-              <th>PROM.</th><th>CICLO</th><th>ASESOR ASIGNADO</th><th>FECHA Y HORA DE CITA</th><th>ESTATUS</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${h.registros.map(r => `<tr>${construirCeldasFila(r, `<span class="${claseEstatus(r.estatus)}" style="padding:2px 6px; border-radius:4px;">${r.estatus}</span>`)}</tr>`).join("")}
-          </tbody>
-        </table>
-      </div>
-      ${h.cuatrimestre ? `<div class="hist-cuatri">
-        <span>Cuatrimestre (${h.cuatrimestre.etiqueta})</span>
-        <span>Meta Asist: ${h.cuatrimestre.cMetaAsist} | Avance: ${h.cuatrimestre.cNumAsist} (${(h.cuatrimestre.cPorcAsist*100).toFixed(1)}%)</span>
-        <span>Meta Insc: ${h.cuatrimestre.cMetaInsc} | Avance: ${h.cuatrimestre.cNumInsc} (${(h.cuatrimestre.cPorcInsc*100).toFixed(1)}%)</span>
-      </div>` : ""}
-    `).join("");
-  }
-
-  // === EXPORTAR EXCEL MULTI-HOJA (.XLSX) CON LAS 17 COLUMNAS ===
-  function exportarExcelCompleto() {
-    const wb = XLSX.utils.book_new();
-    const mapFila = r => ({
-      "FECHA": r.fecha || "",
-      "HORA": r.hora || "",
-      "EJECUTIVO/A": r.ejecutivo || "",
-      "URL SIBILA": r.urlSibila || "",
-      "NOMBRE": r.nombre || "",
-      "TELEFONO": r.telefono || "",
-      "CORREO": r.correo || "",
-      "MARCA": r.marca || "",
-      "CAMPUS": r.campus || "",
-      "LINEA DE INTERES": r.area || "",
-      "MODALIDAD": r.modalidad || "",
-      "CARRERA": r.carrera || "",
-      "PROMEDIO": r.promedio || "",
-      "CICLO": r.ciclo || "",
-      "ASESOR ASIGNADO": r.asesor || "",
-      "FECHA Y HORA DE CITA": r.cita || "",
-      "ESTATUS": r.estatus || ""
-    });
-
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(db.registros.map(mapFila)), "CUADRO DE RETRO");
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(db.registros.filter(r => r.enAsistencia).map(mapFila)), "ASISTENCIA");
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(db.registros.filter(r => r.enInscrito).map(mapFila)), "INSCRITO");
-
-    const histRows = [];
-    db.historicos.forEach(h => {
-      histRows.push({
-        "FECHA": h.periodo,
-        "HORA": `Meta Asist: ${h.metaAsist}`,
-        "EJECUTIVO/A": `Asist: ${h.numAsist} (${h.avanceAsist})`,
-        "URL SIBILA": `Meta Insc: ${h.metaInsc}`,
-        "NOMBRE": `Insc: ${h.numInsc} (${h.avanceInsc})`,
-        "TELEFONO": `Comisión: $${h.comision}`
-      });
-      h.registros.forEach(r => histRows.push(mapFila(r)));
-      histRows.push({});
-    });
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(histRows), "CUADROS HISTORICOS");
-    XLSX.writeFile(wb, `Libro_Registros_${db.config.periodo.replace(/\s+/g, "_")}.xlsx`);
-  }
-</script>
-</body>
-</html>
