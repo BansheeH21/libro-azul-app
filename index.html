@@ -189,7 +189,7 @@
         </div>
 
         <div class="form-grid">
-          <div><label>Fecha</label><input id="inFecha" type="date"></div>
+          <div><label>Fecha</label><input id="" type="date"></div>
           <div><label>Hora</label><input id="inHora" type="time"></div>
           <div><label>Ejecutivo/a</label><input id="inEjecutivo" readonly style="background:#e2e8f0;" /></div>
           <div><label>URL Sibila</label><input id="inUrlSibila" placeholder="https://..." /></div>
@@ -390,6 +390,7 @@
               <option>CNA</option>
               <option>ANC</option>
               <option>Inviable</option>
+              <option>Cancelada</option>
             </select>
           </div>
         </div>
@@ -476,7 +477,7 @@
   const LISTA_ESTATUS = ["Seguimiento","Cita Creada","Asistencia","Inscrito","CNA","ANC","Inviable"];
 
   const CATALOGO_CAMPUS = {
-    "ETAC": ["CHALCO", "TLATELOLCO", "COACALCO", "TLALNEPANTLA", "TULANCINGO"],
+    "ETAC": ["CHALCO", "COACALCO", "TULANCINGO"],
     "UVG": ["VILLAHERMOSA", "PICHUCALCO", "TUXTLA GUTIERREZ", "CAMPECHE", "COATZACOALCOS", "COMITAN"],
     "UNEA": ["SALTILLO", "CHIHUAHUA", "FLORIDO", "ALAMAR", "AGUASCALIENTES", "QUERETARO", "MEXICALI"],
     "UTAN": ["INDUSTRIAS", "HUASTECA", "SAUCITO", "CIUDAD VALLES", "TEQUIS"],
@@ -673,18 +674,32 @@
     const nombre = document.getElementById("inNombre").value.trim().toUpperCase();
     const telefono = document.getElementById("inTelefono").value.trim();
     if (!nombre || !telefono || isNaN(telefono)) {
-      return alert("Faltan campos obligatorios por llenar (Nombre y Teléfono numérico).");
+      return alert("Faltan campos obligatorios por llenar (Nombre y Teléfono).");
     }
-
+    
     const ahora = new Date();
     const fecha = ahora.toLocaleDateString("es-MX", { day: "2-digit", month: "2-digit", year: "numeric" });
+    const fagenda = document.getElementById("").value.trim();
+    if(!fagenda.value){
+      fagenda = fecha;
+    }
     const hora = ahora.toTimeString().slice(0, 8);
+    const hagenda = document.getElementById("inHora").value.trim();
+    if(!hagenda.value)
+    {
+      hagenda = hora;
+    }
+    const prom = document.getElementById("inPromedio").value.trim();
+    if(!prom.value)
+    {
+      prom = "N/A";
+    }
     const estatus = document.getElementById("inEstatus").value;
 
     const nuevo = {
       id: Date.now(),
-      fecha,
-      hora,
+      fagenda,
+      hagenda,
       ejecutivo: db.config.nombreCompleto,
       urlSibila: document.getElementById("inUrlSibila").value.trim(),
       nombre,
@@ -695,7 +710,7 @@
       area: document.getElementById("inArea").value,
       modalidad: document.getElementById("inModalidad").value,
       carrera: document.getElementById("inCarrera").value.trim().toUpperCase(),
-      promedio: document.getElementById("inPromedio").value.trim(),
+      prom,
       ciclo: document.getElementById("inCiclo").value,
       asesor: document.getElementById("inAsesor").value.trim().toUpperCase(),
       cita: document.getElementById("inCita").value.trim(),
@@ -711,7 +726,7 @@
   }
 
   function borrarFormulario() {
-    ["inUrlSibila","inNombre","inTelefono","inCorreo","inMarca","inArea","inModalidad","inCarrera","inPromedio","inCiclo","inAsesor","inCita"].forEach(id => {
+    ["inFecha",inHora,"inUrlSibila","inNombre","inTelefono","inCorreo","inMarca","inArea","inModalidad","inCarrera","inPromedio","inCiclo","inAsesor","inCita"].forEach(id => {
       document.getElementById(id).value = "";
     });
     actualizarOpcionesCampus();
