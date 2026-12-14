@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Libro Azul · Campus Tradicional</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --navy: #0b2545;
+      --purple: #6b5b95;
+      --blue: #2b6cb0;
+      --gold: #d69e2e;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header { background: var(--navy); color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    header h1 { margin: 0; font-size: 1.2rem; letter-spacing: 0.5px; }
+    .top-actions { display: flex; gap: 8px; align-items: center; }
+    .status-pill { font-size: 0.8rem; background: rgba(255,255,255,0.15); padding: 5px 12px; border-radius: 20px; }
+    .tabs { display: flex; background: #e2e8f0; padding: 0 20px; border-bottom: 2px solid var(--border); overflow-x: auto; }
+    .tab-btn { background: none; border: none; padding: 12px 18px; font-weight: 600; color: #475569; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+    .tab-btn.active { color: var(--navy); border-bottom-color: var(--navy); background: #fff; }
+    .container { max-width: 1400px; margin: 20px auto; padding: 0 20px; }
+    .card { background: var(--card); border-radius: 8px; padding: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); margin-bottom: 20px; border: 1px solid var(--border); }
+    .hidden { display: none !important; }
+    button { background: var(--blue); color: #fff; border: none; padding: 9px 15px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.88rem; }
+    button:hover { opacity: 0.92; }
+    button.purple { background: var(--purple); }
+    button.green { background: #15803d; }
+    button.red { background: #b91c1c; }
+    button.gray { background: #64748b; }
+    input, select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 5px; font-size: 0.88rem; width: 100%; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 15px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 4px; text-transform: uppercase; }
+    .kpi-box { border: 1px solid var(--border); border-radius: 8px; padding: 16px; text-align: center; background: #f8fafc; }
+    .kpi-title { font-size: 0.78rem; font-weight: 700; color: #64748b; text-transform: uppercase; }
+    .kpi-val { font-size: 2rem; font-weight: 800; color: var(--navy); margin-top: 6px; }
+    .kpi-val.green-txt { color: #15803d; }
+    .kpi-val.orange-txt { color: #d97706; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th { background: var(--purple); color: #fff; padding: 9px 8px; text-align: left; white-space: nowrap; }
+    td { border-bottom: 1px solid var(--border); padding: 7px 8px; }
+    .st-asistencia { background-color: #fff2cc !important; color: #000 !important; font-weight: 600; }
+    .st-inscrito { background-color: #d9ead3 !important; color: #000 !important; font-weight: 600; }
+    .st-inviable { background-color: #b81a1a !important; color: #fff !important; font-weight: 600; }
+    .links-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .link-card { display: block; text-align: center; padding: 10px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; color: var(--navy); font-weight: 600; text-decoration: none; font-size: 0.85rem; }
+    .link-card:hover { background: #dbeafe; }
+    .campus-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 15px; }
+    .campus-card { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; text-align: center; font-size: 0.8rem; }
+    .campus-head { background: var(--purple); color: #fff; font-weight: 700; padding: 6px; }
+    .campus-sub { background: var(--blue); color: #fff; font-size: 0.72rem; padding: 3px; }
+    .campus-list { padding: 8px; line-height: 1.5; }
+    .hist-header { background: #d9e1f2; padding: 10px 14px; font-weight: 700; border-radius: 6px; margin-top: 18px; display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.85rem; }
+    .hist-cuatri { background: #fff2cc; padding: 10px 14px; font-weight: 700; border-radius: 6px; margin-top: 6px; display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.85rem; border: 1px solid #f6e05e; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>LIBRO AZUL · CAMPUS TRADICIONAL</h1>
+  <div class="top-actions hidden" id="headerActions">
+    <span class="status-pill" id="syncStatus">Sincronizado</span>
+    <button class="green" onclick="guardarEnGitHub()">Guardar en Nube</button>
+    <button onclick="exportarExcelCompleto()">Exportar .XLSX</button>
+    <button class="red" onclick="cerrarSesion()">Salir</button>
+  </div>
+</header>
+
+<!-- PANTALLA DE LOGIN CON TOKEN -->
+<div class="container" id="loginScreen">
+  <div class="card" style="max-width: 480px; margin: 60px auto;">
+    <h2 style="margin-top:0; color:var(--navy);">Conectar Base de Datos Privada</h2>
+    <p style="font-size:0.9rem; color:#475569;">Ingresa tu Token de GitHub. Se almacenará únicamente en la sesión de esta pestaña y se borrará al cerrarla.</p>
+    <label>GitHub Fine-Grained Token</label>
+    <input type="password" id="tokenInput" placeholder="github_pat_..." style="margin-bottom:14px;" />
+    <button style="width:100%;" onclick="iniciarSesion()">Conectar Libro de Registros</button>
+  </div>
+</div>
+
+<!-- APLICACIÓN PRINCIPAL -->
+<div id="mainApp" class="hidden">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="cambiarTab('inicio', this)">INICIO</button>
+    <button class="tab-btn" onclick="cambiarTab('resumen', this)">RESUMEN</button>
+    <button class="tab-btn" onclick="cambiarTab('retro', this)">CUADRO DE RETRO</button>
+    <button class="tab-btn" onclick="cambiarTab('asistencia', this)">ASISTENCIA</button>
+    <button class="tab-btn" onclick="cambiarTab('inscrito', this)">INSCRITO</button>
+    <button class="tab-btn" onclick="cambiarTab('historicos', this)">CUADROS HISTÓRICOS</button>
+  </div>
+
+  <div class="container">
+
+    <!-- 1. PESTAÑA INICIO -->
+    <div id="tab-inicio" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-top:0; color:var(--navy);">Datos Telemarketer</h3>
+          <div style="display:grid; gap:10px;">
+            <div><label>TMK Activo</label><input id="cfgTmkActivo" /></div>
+            <div><label>Nombre Completo (Ejecutivo/a)</label><input id="cfgNombreCompleto" /></div>
+            <div><label>No. Empleado</label><input id="cfgNumEmpleado" /></div>
+            <div><label>Correo Institucional</label><input id="cfgCorreo" /></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0; color:var(--navy);">Meta Mensual y Periodo</h3>
+          <div style="display:grid; gap:10px;">
+            <div><label>Meta por Asistencia</label><input type="number" id="cfgMetaAsist" /></div>
+            <div><label>Meta por Inscrito</label><input type="number" id="cfgMetaInsc" /></div>
+            <div><label>Periodo Activo (Ej. DICIEMBRE DE 2026)</label><input id="cfgPeriodo" /></div>
+            <button class="purple" style="margin-top:8px; padding:12px;" onclick="transferirDatosInicio()">GUARDAR DATOS Y ACTUALIZAR RESUMEN</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0; color:var(--navy);">Herramientas del Centro de Contacto</h3>
+        <div class="links-grid">
+          <a class="link-card" href="https://outlook.office.com" target="_blank">Abrir Outlook</a>
+          <a class="link-card" href="https://crm.zoho.com" target="_blank">Abrir Zoho CRM</a>
+          <a class="link-card" href="https://crm.zoho.com" target="_blank">Oportunidades Asignadas</a>
+          <a class="link-card" href="#" onclick="alert('Configura aquí la URL interna de Inserción Dig')">Abrir Inserción Dig</a>
+          <a class="link-card" href="#" onclick="alert('Configura aquí la URL de la Intranet')">Abrir la Intranet</a>
+          <a class="link-card" href="#" onclick="alert('Configura aquí la URL de Sibila')">Abrir Sibila</a>
+          <a class="link-card" href="#" onclick="alert('Configura aquí la URL de Brújula')">Abrir Brújula</a>
+          <a class="link-card" href="#" onclick="alert('Configura aquí la URL de Inconcert')">Abrir Inconcert</a>
+          <a class="link-card" href="#" onclick="alert('Configura aquí la URL de Humand')">Abrir Humand</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. PESTAÑA RESUMEN -->
+    <div id="tab-resumen" class="tab-panel hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; font-weight:700; color:var(--navy); margin-bottom:16px; border-bottom:2px solid var(--border); padding-bottom:10px;">
+          <span id="resTmkLabel">TMK: OSCAR MARTINEZ</span>
+          <span id="resComisionLabel" style="color:#15803d;">COMISIÓN ESTIMADA: $0</span>
+          <span id="resPeriodoLabel">PERIODO: DICIEMBRE DE 2026</span>
+        </div>
+
+        <div class="grid-4" style="margin-bottom:15px;">
+          <div class="kpi-box"><div class="kpi-title">Meta Mensual Asistencia</div><div class="kpi-val" id="resMetaAsist">16</div></div>
+          <div class="kpi-box"><div class="kpi-title">Asistencias</div><div class="kpi-val green-txt" id="resNumAsist">0</div></div>
+          <div class="kpi-box"><div class="kpi-title">Avance Asistencia</div><div class="kpi-val orange-txt" id="resPorcAsist">0.0%</div></div>
+          <div class="kpi-box"><div class="kpi-title">Avance Cuatrimestral</div><div class="kpi-val" id="resCuatriAsist">0.0%</div></div>
+        </div>
+
+        <div class="grid-4">
+          <div class="kpi-box"><div class="kpi-title">Meta Mensual Inscritos</div><div class="kpi-val" id="resMetaInsc">8</div></div>
+          <div class="kpi-box"><div class="kpi-title">Inscritos</div><div class="kpi-val green-txt" id="resNumInsc">0</div></div>
+          <div class="kpi-box"><div class="kpi-title">Avance Inscritos</div><div class="kpi-val orange-txt" id="resPorcInsc">0.0%</div></div>
+          <div class="kpi-box"><div class="kpi-title">Avance Cuatrimestral</div><div class="kpi-val" id="resCuatriInsc">0.0%</div></div>
+        </div>
+
+        <div class="campus-grid">
+          <div class="campus-card"><div class="campus-head">ETAC</div><div class="campus-sub">CAMPUS</div><div class="campus-list">CHALCO<br>TLATELOLCO<br>COACALCO<br>TLALNEPANTLA<br>TULANCINGO</div></div>
+          <div class="campus-card"><div class="campus-head">UVG</div><div class="campus-sub">CAMPUS</div><div class="campus-list">VILLAHERMOSA<br>PICHUCALCO<br>TUXTLA GUTIERREZ<br>CAMPECHE<br>COATZACOALCOS<br>COMITAN</div></div>
+          <div class="campus-card"><div class="campus-head">UNEA</div><div class="campus-sub">CAMPUS</div><div class="campus-list">SALTILLO<br>CHIHUAHUA<br>FLORIDO<br>ALAMAR<br>AGUASCALIENTES<br>QUERETARO<br>MEXICALI</div></div>
+          <div class="campus-card"><div class="campus-head">UTAN</div><div class="campus-sub">CAMPUS</div><div class="campus-list">INDUSTRIAS<br>HUASTECA<br>SAUCITO<br>CIUDAD VALLES<br>TEQUIS</div></div>
+          <div class="campus-card"><div class="campus-head">U. LA CONCORDIA</div><div class="campus-sub">CAMPUS</div><div class="campus-list">FORUM INTERNACIONAL</div></div>
+          <div class="campus-card"><div class="campus-head">CEST</div><div class="campus-sub">CAMPUS</div><div class="campus-list">TAPACHULA</div></div>
+          <div class="campus-card"><div class="campus-head">CORBUSE</div><div class="campus-sub">CAMPUS</div><div class="campus-list">SANTA MONICA<br>VALLE</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. PESTAÑA CUADRO DE RETRO -->
+    <div id="tab-retro" class="tab-panel hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <h3 style="margin:0; color:var(--navy);">Captura de Prospecto (Fila 4)</h3>
+          <div style="display:flex; gap:8px;">
+            <button class="purple" onclick="registrarCuadro()">REGISTRAR</button>
+            <button class="gray" onclick="borrarFormulario()">BORRAR</button>
+            <button onclick="cerrarMes()">CERRAR MES</button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div><label>Ejecutivo/a</label><input id="inEjecutivo" readonly style="background:#e2e8f0;" /></div>
+          <div><label>Nombre *</label><input id="inNombre" placeholder="Nombre del prospecto" /></div>
+          <div><label>Teléfono *</label><input id="inTelefono" placeholder="10 dígitos" /></div>
+          <div><label>Correo</label><input id="inCorreo" placeholder="correo@ejemplo.com" /></div>
+          <div>
+            <label>Área de Interés</label>
+            <select id="inArea">
+              <option value="">-- Seleccionar --</option>
+              <option>Bachillerato</option>
+              <option>Licenciatura</option>
+              <option>Especialidad</option>
+              <option>Maestria</option>
+              <option>Doctorado</option>
+            </select>
+          </div>
+          <div>
+            <label>Modalidad</label>
+            <select id="inModalidad">
+              <option value="">-- Seleccionar --</option>
+              <option>Presencial</option>
+              <option>Ejecutiva</option>
+              <option>Online</option>
+            </select>
+          </div>
+          <div><label>Carrera</label><input id="inCarrera" placeholder="Ej. Derecho" /></div>
+          <div><label>Promedio</label><input id="inPromedio" placeholder="Ej. 8.5" /></div>
+          <div>
+            <label>Ciclo</label>
+            <select id="inCiclo">
+              <option value="">-- Seleccionar --</option>
+              <option>27-1</option><option>27-1.5</option><option>27-2</option>
+              <option>27-2.5</option><option>27-3</option><option>27-3.5</option>
+            </select>
+          </div>
+          <div><label>Asesor Asignado</label><input id="inAsesor" placeholder="Nombre asesor" /></div>
+          <div><label>Fecha y Hora de Cita</label><input id="inCita" placeholder="Ej. 16/12/2026 11:00" /></div>
+          <div>
+            <label>Estatus</label>
+            <select id="inEstatus">
+              <option>Seguimiento</option>
+              <option>Cita Creada</option>
+              <option>Asistencia</option>
+              <option>Inscrito</option>
+              <option>CNA</option>
+              <option>ANC</option>
+              <option>Inviable</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:10px; flex-wrap:wrap;">
+          <h3 style="margin:0; color:var(--navy);">Registros Activos</h3>
+          <input id="filtroRetro" placeholder="Buscar por nombre, teléfono o carrera..." style="max-width:320px;" oninput="renderizarTodo()" />
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>FECHA</th><th>HORA</th><th>EJECUTIVO/A</th><th>NOMBRE</th><th>TELÉFONO</th>
+                <th>CORREO</th><th>ÁREA INTERÉS</th><th>MODALIDAD</th><th>CARRERA</th>
+                <th>PROM.</th><th>CICLO</th><th>ASESOR ASIGNADO</th><th>FECHA Y HORA CITA</th>
+                <th>ESTATUS</th><th>ACC.</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyRetro"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. PESTAÑA ASISTENCIA -->
+    <div id="tab-asistencia" class="tab-panel hidden">
+      <div class="card">
+        <h3 style="margin-top:0; color:var(--navy);">Control de Asistencias del Periodo</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>FECHA</th><th>HORA</th><th>EJECUTIVO/A</th><th>NOMBRE</th><th>TELÉFONO</th>
+                <th>CORREO</th><th>ÁREA INTERÉS</th><th>MODALIDAD</th><th>CARRERA</th>
+                <th>PROM.</th><th>CICLO</th><th>ASESOR ASIGNADO</th><th>FECHA Y HORA CITA</th><th>ESTATUS</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyAsistencia"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. PESTAÑA INSCRITO -->
+    <div id="tab-inscrito" class="tab-panel hidden">
+      <div class="card">
+        <h3 style="margin-top:0; color:var(--navy);">Control de Inscritos del Periodo</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>FECHA</th><th>HORA</th><th>EJECUTIVO/A</th><th>NOMBRE</th><th>TELÉFONO</th>
+                <th>CORREO</th><th>ÁREA INTERÉS</th><th>MODALIDAD</th><th>CARRERA</th>
+                <th>PROM.</th><th>CICLO</th><th>ASESOR ASIGNADO</th><th>FECHA Y HORA CITA</th><th>ESTATUS</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyInscrito"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. PESTAÑA CUADROS HISTÓRICOS -->
+    <div id="tab-historicos" class="tab-panel hidden">
+      <div class="card">
+        <h3 style="margin-top:0; color:var(--navy);">Cuadros Históricos (Cierres Mensuales)</h3>
+        <div id="contenedorHistoricos"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // === CONFIGURACIÓN DE TU REPOSITORIO PRIVADO ===
+  const GITHUB_USER = "BansheeH21"; // <-- CAMBIA ESTO POR TU USUARIO
+  const GITHUB_REPO = "libro-azul-db";
+  const DB_FILE     = "bd_libro_azul.json";
+  // ===============================================
+
+  const MESES = ["ENERO","FEBRERO","MARZO","ABRIL","MAYO","JUNIO","JULIO","AGOSTO","SEPTIEMBRE","OCTUBRE","NOVIEMBRE","DICIEMBRE"];
+  const LISTA_ESTATUS = ["Seguimiento","Cita Creada","Asistencia","Inscrito","CNA","ANC","Inviable"];
+
+  let fileSha = null;
+  let db = {
+    config: {
+      tmkActivo: "OSCAR MARTINEZ",
+      nombreCompleto: "RODRIGUEZ MARTINEZ OSCAR MANUEL",
+      numEmpleado: "9000018912",
+      correo: "oscar.rodriguez@redaliat.mx",
+      metaAsist: 16,
+      metaInsc: 8,
+      periodo: `${MESES[new Date().getMonth()]} DE ${new Date().getFullYear()}`
+    },
+    registros: [],
+    historicos: []
+  };
+
+  function utf8ToB64(str) {
+    const bytes = new TextEncoder().encode(str);
+    return btoa(Array.from(bytes, b => String.fromCodePoint(b)).join(""));
+  }
+  function b64ToUtf8(b64) {
+    const bin = atob(b64.replace(/\n/g, ""));
+    return new TextDecoder().decode(Uint8Array.from(bin, c => c.codePointAt(0)));
+  }
+  function setStatus(txt) {
+    document.getElementById("syncStatus").textContent = txt;
+  }
+
+  window.onload = () => {
+    if (sessionStorage.getItem("gh_pat")) abrirApp();
+  };
+
+  function iniciarSesion() {
+    const t = document.getElementById("tokenInput").value.trim();
+    if (!t) return alert("Ingresa tu token de GitHub.");
+    sessionStorage.setItem("gh_pat", t);
+    document.getElementById("tokenInput").value = "";
+    abrirApp();
+  }
+
+  function cerrarSesion() {
+    sessionStorage.removeItem("gh_pat");
+    location.reload();
+  }
+
+  async function abrirApp() {
+    document.getElementById("loginScreen").classList.add("hidden");
+    document.getElementById("mainApp").classList.remove("hidden");
+    document.getElementById("headerActions").classList.remove("hidden");
+    await cargarDesdeGitHub();
+  }
+
+  function cambiarTab(nombre, btn) {
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById("tab-" + nombre).classList.remove("hidden");
+    btn.classList.add("active");
+  }
+
+  // === CONEXIÓN CON GITHUB API ===
+  async function cargarDesdeGitHub() {
+    const token = sessionStorage.getItem("gh_pat");
+    setStatus("Cargando BD...");
+    try {
+      const res = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/${DB_FILE}?t=${Date.now()}`, {
+        headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json" }
+      });
+      if (res.status === 404) {
+        fileSha = null;
+        setStatus("BD Nueva (Sin guardar aún)");
+        cargarConfigEnUI();
+        renderizarTodo();
+        return;
+      }
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      fileSha = data.sha;
+      db = JSON.parse(b64ToUtf8(data.content));
+      setStatus("Sincronizado");
+      cargarConfigEnUI();
+      renderizarTodo();
+    } catch (e) {
+      setStatus("Error de conexión");
+      alert("No se pudo conectar con el repositorio privado. Verifica usuario, nombre del repo y token.");
+      console.error(e);
+    }
+  }
+
+  async function guardarEnGitHub() {
+    const token = sessionStorage.getItem("gh_pat");
+    setStatus("Guardando...");
+    const body = {
+      message: `Actualización Libro Azul ${new Date().toLocaleString("es-MX")}`,
+      content: utf8ToB64(JSON.stringify(db, null, 2))
+    };
+    if (fileSha) body.sha = fileSha;
+
+    try {
+      const res = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/${DB_FILE}`, {
+        method: "PUT",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      fileSha = data.content.sha;
+      setStatus("Guardado ✓");
+    } catch (e) {
+      setStatus("Error al guardar");
+      alert("Error al guardar en GitHub. Si abriste el sistema en otra PC, recarga primero.");
+      console.error(e);
+    }
+  }
+
+  // === LÓGICA DE INICIO Y RESUMEN ===
+  function cargarConfigEnUI() {
+    document.getElementById("cfgTmkActivo").value = db.config.tmkActivo;
+    document.getElementById("cfgNombreCompleto").value = db.config.nombreCompleto;
+    document.getElementById("cfgNumEmpleado").value = db.config.numEmpleado;
+    document.getElementById("cfgCorreo").value = db.config.correo;
+    document.getElementById("cfgMetaAsist").value = db.config.metaAsist;
+    document.getElementById("cfgMetaInsc").value = db.config.metaInsc;
+    document.getElementById("cfgPeriodo").value = db.config.periodo;
+    document.getElementById("inEjecutivo").value = db.config.nombreCompleto;
+  }
+
+  function transferirDatosInicio() {
+    db.config.tmkActivo = document.getElementById("cfgTmkActivo").value.trim().toUpperCase();
+    db.config.nombreCompleto = document.getElementById("cfgNombreCompleto").value.trim().toUpperCase();
+    db.config.numEmpleado = document.getElementById("cfgNumEmpleado").value.trim();
+    db.config.correo = document.getElementById("cfgCorreo").value.trim();
+    db.config.metaAsist = Number(document.getElementById("cfgMetaAsist").value) || 0;
+    db.config.metaInsc = Number(document.getElementById("cfgMetaInsc").value) || 0;
+    db.config.periodo = document.getElementById("cfgPeriodo").value.trim().toUpperCase();
+    document.getElementById("inEjecutivo").value = db.config.nombreCompleto;
+    renderizarTodo();
+    guardarEnGitHub();
+    alert("Datos transferidos y hoja RESUMEN actualizada.");
+  }
+
+  // === TABULADOR EXACTO DE COMISIONES ===
+  function obtenerFactorComision(porcentajeCumplimiento) {
+    const pct = porcentajeCumplimiento * 100;
+    if (pct < 80) return 0;
+    if (pct < 90) return 0.7;
+    if (pct < 100) return 0.85;
+    if (pct < 103) return 1.0;
+    if (pct < 105) return 1.1;
+    if (pct < 110) return 1.15;
+    if (pct < 115) return 1.2;
+    if (pct < 120) return 1.3;
+    if (pct < 130) return 1.4;
+    if (pct < 140) return 1.5;
+    if (pct < 150) return 1.65;
+    return 1.8;
+  }
+
+  function calcularComisionMensual(metaAsist, numAsist, metaInsc, numInsc) {
+    const comisionBase = 4419;
+    const baseAsist = comisionBase * 0.7;
+    const baseInsc = comisionBase * 0.3;
+    const cumplAsist = metaAsist > 0 ? numAsist / metaAsist : 0;
+    const cumplInsc = metaInsc > 0 ? numInsc / metaInsc : 0;
+    return Math.round((baseAsist * obtenerFactorComision(cumplAsist)) + (baseInsc * obtenerFactorComision(cumplInsc)));
+  }
+
+  // === REGISTRO Y CAMBIO DE ESTATUS ===
+  function registrarCuadro() {
+    const nombre = document.getElementById("inNombre").value.trim().toUpperCase();
+    const telefono = document.getElementById("inTelefono").value.trim();
+    if (!nombre || !telefono || isNaN(telefono)) {
+      return alert("Faltan campos obligatorios por llenar (Nombre y Teléfono numérico).");
+    }
+
+    const ahora = new Date();
+    const fecha = ahora.toLocaleDateString("es-MX", { day: "2-digit", month: "2-digit", year: "numeric" });
+    const hora = ahora.toTimeString().slice(0, 8);
+    const estatus = document.getElementById("inEstatus").value;
+
+    const nuevo = {
+      id: Date.now(),
+      fecha,
+      hora,
+      ejecutivo: db.config.nombreCompleto,
+      nombre,
+      telefono,
+      correo: document.getElementById("inCorreo").value.trim().toUpperCase(),
+      area: document.getElementById("inArea").value,
+      modalidad: document.getElementById("inModalidad").value,
+      carrera: document.getElementById("inCarrera").value.trim().toUpperCase(),
+      promedio: document.getElementById("inPromedio").value.trim(),
+      ciclo: document.getElementById("inCiclo").value,
+      asesor: document.getElementById("inAsesor").value.trim().toUpperCase(),
+      cita: document.getElementById("inCita").value.trim(),
+      estatus,
+      enAsistencia: estatus.toUpperCase() === "ASISTENCIA",
+      enInscrito: estatus.toUpperCase() === "INSCRITO"
+    };
+
+    db.registros.push(nuevo);
+    borrarFormulario();
+    renderizarTodo();
+    guardarEnGitHub();
+  }
+
+  function borrarFormulario() {
+    ["inNombre","inTelefono","inCorreo","inArea","inModalidad","inCarrera","inPromedio","inCiclo","inAsesor","inCita"].forEach(id => {
+      document.getElementById(id).value = "";
+    });
+    document.getElementById("inEstatus").value = "Seguimiento";
+  }
+
+  function cambiarEstatusRegistro(id, nuevoEstatus) {
+    const reg = db.registros.find(r => r.id === id);
+    if (!reg) return;
+    reg.estatus = nuevoEstatus;
+    const up = nuevoEstatus.toUpperCase();
+
+    // Replica exacta de copiarSinDuplicados sin borrar historial de asistencia
+    if (up === "ASISTENCIA") reg.enAsistencia = true;
+    if (up === "INSCRITO") reg.enInscrito = true;
+
+    renderizarTodo();
+    guardarEnGitHub();
+  }
+
+  function eliminarRegistro(id) {
+    if (!confirm("¿Eliminar este registro?")) return;
+    db.registros = db.registros.filter(r => r.id !== id);
+    renderizarTodo();
+    guardarEnGitHub();
+  }
+
+  // === CÁLCULO CUATRIMESTRAL Y RENDERIZADO ===
+  function calcularCuatrimestral(mesRef, anioRef) {
+    let periodosValidos = [];
+    let etiqueta = "";
+    let esFin = false;
+
+    if (mesRef === "NOVIEMBRE" || mesRef === "DICIEMBRE") {
+      const anioSig = anioRef + 1;
+      periodosValidos = [`NOVIEMBRE DE ${anioRef}`, `DICIEMBRE DE ${anioRef}`, `ENERO DE ${anioSig}`, `FEBRERO DE ${anioSig}`];
+      etiqueta = `Nov ${anioRef} - Feb ${anioSig}`;
+    } else if (mesRef === "ENERO" || mesRef === "FEBRERO") {
+      const anioAnt = anioRef - 1;
+      periodosValidos = [`NOVIEMBRE DE ${anioAnt}`, `DICIEMBRE DE ${anioAnt}`, `ENERO DE ${anioRef}`, `FEBRERO DE ${anioRef}`];
+      etiqueta = `Nov ${anioAnt} - Feb ${anioRef}`;
+      esFin = (mesRef === "FEBRERO");
+    } else if (["MARZO","ABRIL","MAYO","JUNIO"].includes(mesRef)) {
+      periodosValidos = [`MARZO DE ${anioRef}`, `ABRIL DE ${anioRef}`, `MAYO DE ${anioRef}`, `JUNIO DE ${anioRef}`];
+      etiqueta = `Marzo - Junio ${anioRef}`;
+      esFin = (mesRef === "JUNIO");
+    } else {
+      periodosValidos = [`JULIO DE ${anioRef}`, `AGOSTO DE ${anioRef}`, `SEPTIEMBRE DE ${anioRef}`, `OCTUBRE DE ${anioRef}`];
+      etiqueta = `Julio - Oct ${anioRef}`;
+      esFin = (mesRef === "OCTUBRE");
+    }
+
+    let cMetaAsist = 0, cNumAsist = 0, cMetaInsc = 0, cNumInsc = 0;
+    db.historicos.forEach(h => {
+      if (periodosValidos.includes(h.periodo.toUpperCase())) {
+        cMetaAsist += h.metaAsist;
+        cNumAsist += h.numAsist;
+        cMetaInsc += h.metaInsc;
+        cNumInsc += h.numInsc;
+      }
+    });
+
+    return {
+      esFin,
+      etiqueta,
+      cMetaAsist,
+      cNumAsist,
+      cPorcAsist: cMetaAsist > 0 ? cNumAsist / cMetaAsist : 0,
+      cMetaInsc,
+      cNumInsc,
+      cPorcInsc: cMetaInsc > 0 ? cNumInsc / cMetaInsc : 0
+    };
+  }
+
+  function claseEstatus(st) {
+    const u = (st || "").toUpperCase();
+    if (u === "ASISTENCIA") return "st-asistencia";
+    if (u === "INSCRITO") return "st-inscrito";
+    if (u === "INVIABLE") return "st-inviable";
+    return "";
+  }
+
+  function renderizarTodo() {
+    const filtro = (document.getElementById("filtroRetro")?.value || "").toLowerCase();
+    const tbodyRetro = document.getElementById("tbodyRetro");
+    const tbodyAsist = document.getElementById("tbodyAsistencia");
+    const tbodyInsc  = document.getElementById("tbodyInscrito");
+    tbodyRetro.innerHTML = "";
+    tbodyAsist.innerHTML = "";
+    tbodyInsc.innerHTML  = "";
+
+    let totalAsist = 0;
+    let totalInsc = 0;
+
+    db.registros.forEach(r => {
+      if (r.enAsistencia) totalAsist++;
+      if (r.enInscrito) totalInsc++;
+
+      const selectHtml = `<select class="${claseEstatus(r.estatus)}" onchange="cambiarEstatusRegistro(${r.id}, this.value)">
+        ${LISTA_ESTATUS.map(op => `<option ${op.toUpperCase() === r.estatus.toUpperCase() ? "selected" : ""}>${op}</option>`).join("")}
+      </select>`;
+
+      const celdasBase = `
+        <td>${r.fecha}</td><td>${r.hora}</td><td>${r.ejecutivo}</td><td><strong>${r.nombre}</strong></td>
+        <td>${r.telefono}</td><td>${r.correo}</td><td>${r.area}</td><td>${r.modalidad}</td>
+        <td>${r.carrera}</td><td>${r.promedio}</td><td>${r.ciclo}</td><td>${r.asesor}</td>
+        <td>${r.cita}</td><td>${selectHtml}</td>`;
+
+      if (!filtro || r.nombre.toLowerCase().includes(filtro) || r.telefono.includes(filtro) || r.carrera.toLowerCase().includes(filtro)) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = celdasBase + `<td><button class="red" style="padding:3px 7px;" onclick="eliminarRegistro(${r.id})">X</button></td>`;
+        tbodyRetro.appendChild(tr);
+      }
+
+      if (r.enAsistencia) {
+        const trA = document.createElement("tr");
+        trA.innerHTML = celdasBase;
+        tbodyAsist.appendChild(trA);
+      }
+
+      if (r.enInscrito) {
+        const trI = document.createElement("tr");
+        trI.innerHTML = celdasBase;
+        tbodyInsc.appendChild(trI);
+      }
+    });
+
+    // Actualizar RESUMEN
+    const metaA = db.config.metaAsist;
+    const metaI = db.config.metaInsc;
+    const avA = metaA > 0 ? (totalAsist / metaA) * 100 : 0;
+    const avI = metaI > 0 ? (totalInsc / metaI) * 100 : 0;
+    const comision = calcularComisionMensual(metaA, totalAsist, metaI, totalInsc);
+
+    document.getElementById("resTmkLabel").textContent = `TMK: ${db.config.tmkActivo}`;
+    document.getElementById("resPeriodoLabel").textContent = `PERIODO: ${db.config.periodo}`;
+    document.getElementById("resComisionLabel").textContent = `COMISIÓN ESTIMADA: $${comision.toLocaleString("es-MX")}`;
+    document.getElementById("resMetaAsist").textContent = metaA;
+    document.getElementById("resNumAsist").textContent = totalAsist;
+    document.getElementById("resPorcAsist").textContent = avA.toFixed(1) + "%";
+    document.getElementById("resMetaInsc").textContent = metaI;
+    document.getElementById("resNumInsc").textContent = totalInsc;
+    document.getElementById("resPorcInsc").textContent = avI.toFixed(1) + "%";
+
+    const partesPeriodo = db.config.periodo.split(" DE ");
+    const mesRef = partesPeriodo[0] || MESES[new Date().getMonth()];
+    const anioRef = Number(partesPeriodo[1]) || new Date().getFullYear();
+    const cuatri = calcularCuatrimestral(mesRef, anioRef);
+    document.getElementById("resCuatriAsist").textContent = (cuatri.cPorcAsist * 100).toFixed(1) + "%";
+    document.getElementById("resCuatriInsc").textContent = (cuatri.cPorcInsc * 100).toFixed(1) + "%";
+
+    renderizarHistoricos();
+  }
+
+  // === CIERRE DE MES (GuardarMes) ===
+  function cerrarMes() {
+    if (db.registros.length === 0) {
+      return alert("No hay registros en CUADRO DE RETRO para archivar.");
+    }
+    const periodo = db.config.periodo;
+    if (!confirm(`Se archivarán ${db.registros.length} registros de ${periodo} y se limpiarán las hojas actuales. ¿Continuar?`)) return;
+
+    const metaA = db.config.metaAsist;
+    const numA = db.registros.filter(r => r.enAsistencia).length;
+    const metaI = db.config.metaInsc;
+    const numI = db.registros.filter(r => r.enInscrito).length;
+    const comision = calcularComisionMensual(metaA, numA, metaI, numI);
+
+    const cierreObj = {
+      periodo,
+      metaAsist: metaA,
+      numAsist: numA,
+      avanceAsist: metaA > 0 ? ((numA / metaA) * 100).toFixed(1) + "%" : "0.0%",
+      metaInsc: metaI,
+      numInsc: numI,
+      avanceInsc: metaI > 0 ? ((numI / metaI) * 100).toFixed(1) + "%" : "0.0%",
+      comision,
+      registros: JSON.parse(JSON.stringify(db.registros)),
+      cuatrimestre: null
+    };
+
+    db.historicos.push(cierreObj);
+
+    const partes = periodo.split(" DE ");
+    const mesCerrado = partes[0];
+    const anioCerrado = Number(partes[1]);
+    const cuatri = calcularCuatrimestral(mesCerrado, anioCerrado);
+    if (cuatri.esFin) {
+      cierreObj.cuatrimestre = cuatri;
+    }
+
+    // Limpiar activos y avanzar mes
+    db.registros = [];
+    const idxMes = MESES.indexOf(mesCerrado);
+    const sigMes = MESES[(idxMes + 1) % 12];
+    const sigAnio = idxMes === 11 ? anioCerrado + 1 : anioCerrado;
+    db.config.periodo = `${sigMes} DE ${sigAnio}`;
+
+    cargarConfigEnUI();
+    renderizarTodo();
+    guardarEnGitHub();
+    alert(`Cierre de ${periodo} guardado correctamente.\nComisión obtenida: $${comision.toLocaleString("es-MX")}`);
+  }
+
+  function renderizarHistoricos() {
+    const cont = document.getElementById("contenedorHistoricos");
+    if (db.historicos.length === 0) {
+      cont.innerHTML = "<p style='color:#64748b;'>Aún no hay meses cerrados en CUADROS HISTÓRICOS.</p>";
+      return;
+    }
+    cont.innerHTML = db.historicos.map(h => `
+      <div class="hist-header">
+        <span>${h.periodo}</span>
+        <span>Meta Asist: ${h.metaAsist} | No. Asist: ${h.numAsist} (${h.avanceAsist})</span>
+        <span>Meta Insc: ${h.metaInsc} | No. Insc: ${h.numInsc} (${h.avanceInsc})</span>
+        <span style="color:#15803d;">Comisión: $${h.comision.toLocaleString("es-MX")}</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>FECHA</th><th>HORA</th><th>NOMBRE</th><th>TELÉFONO</th><th>ÁREA</th><th>MODALIDAD</th><th>CARRERA</th><th>CICLO</th><th>ESTATUS</th></tr></thead>
+          <tbody>
+            ${h.registros.map(r => `<tr><td>${r.fecha}</td><td>${r.hora}</td><td>${r.nombre}</td><td>${r.telefono}</td><td>${r.area}</td><td>${r.modalidad}</td><td>${r.carrera}</td><td>${r.ciclo}</td><td class="${claseEstatus(r.estatus)}">${r.estatus}</td></tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+      ${h.cuatrimestre ? `<div class="hist-cuatri">
+        <span>Cuatrimestre (${h.cuatrimestre.etiqueta})</span>
+        <span>Meta Asist: ${h.cuatrimestre.cMetaAsist} | Avance: ${h.cuatrimestre.cNumAsist} (${(h.cuatrimestre.cPorcAsist*100).toFixed(1)}%)</span>
+        <span>Meta Insc: ${h.cuatrimestre.cMetaInsc} | Avance: ${h.cuatrimestre.cNumInsc} (${(h.cuatrimestre.cPorcInsc*100).toFixed(1)}%)</span>
+      </div>` : ""}
+    `).join("");
+  }
+
+  // === EXPORTAR EXCEL MULTI-HOJA (.XLSX) ===
+  function exportarExcelCompleto() {
+    const wb = XLSX.utils.book_new();
+    const mapFila = r => ({
+      FECHA: r.fecha, HORA: r.hora, "EJECUTIVO/A": r.ejecutivo, NOMBRE: r.nombre,
+      TELEFONO: r.telefono, CORREO: r.correo, "AREA DE INTERES": r.area, MODALIDAD: r.modalidad,
+      CARRERA: r.carrera, PROMEDIO: r.promedio, CICLO: r.ciclo, "ASESOR ASIGNADO": r.asesor,
+      "FECHA Y HORA DE CITA": r.cita, ESTATUS: r.estatus
+    });
+
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(db.registros.map(mapFila)), "CUADRO DE RETRO");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(db.registros.filter(r => r.enAsistencia).map(mapFila)), "ASISTENCIA");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(db.registros.filter(r => r.enInscrito).map(mapFila)), "INSCRITO");
+
+    const histRows = [];
+    db.historicos.forEach(h => {
+      histRows.push({ FECHA: h.periodo, HORA: `Meta Asist: ${h.metaAsist}`, "EJECUTIVO/A": `Asist: ${h.numAsist} (${h.avanceAsist})`, NOMBRE: `Meta Insc: ${h.metaInsc}`, TELEFONO: `Insc: ${h.numInsc} (${h.avanceInsc})`, CORREO: `Comisión: $${h.comision}` });
+      h.registros.forEach(r => histRows.push(mapFila(r)));
+      histRows.push({});
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(histRows), "CUADROS HISTORICOS");
+    XLSX.writeFile(wb, `Libro_Registros_${db.config.periodo.replace(/\s+/g, "_")}.xlsx`);
+  }
+</script>
+</body>
+</html>
