@@ -852,3 +852,252 @@
       cPorcAsist: cMetaAsist > 0 ? cNumAsist / cMetaAsist : 0,
       cMetaInsc,
       cNumInsc,
+      cPorcInsc: cMetaInsc > 0 ? cNumInsc / cMetaInsc : 0
+    };
+  }
+
+  function claseEstatus(st) {
+    const u = (st || "").toUpperCase();
+    if (u === "ASISTENCIA") return "st-asistencia";
+    if (u === "INSCRITO") return "st-inscrito";
+    if (u === "INVIABLE") return "st-inviable";
+    if (u === "CANCELADA") return "st-cancelada";
+    return "";
+  }
+
+  function formatearSibila(url) {
+    if (!url) return "";
+    if (/^https?:\/\//i.test(url)) {
+      return `<a class="sibila-link" href="${url}" target="_blank" rel="noopener">Abrir Sibila</a>`;
+    }
+    return url;
+  }
+
+  function construirCeldasFila(r, selectHtml) {
+    return `
+      <td>${r.fecha || ""}</td>
+      <td>${r.hora || ""}</td>
+      <td>${r.ejecutivo || ""}</td>
+      <td>${formatearSibila(r.urlSibila)}</td>
+      <td><strong>${r.nombre || ""}</strong></td>
+      <td>${r.telefono || ""}</td>
+      <td>${r.correo || ""}</td>
+      <td>${r.marca || ""}</td>
+      <td>${r.campus || ""}</td>
+      <td>${r.area || ""}</td>
+      <td>${r.modalidad || ""}</td>
+      <td>${r.carrera || ""}</td>
+      <td>${r.promedio || ""}</td>
+      <td>${r.ciclo || ""}</td>
+      <td>${r.asesor || ""}</td>
+      <td>${r.cita || ""}</td>
+      <td>${selectHtml}</td>`;
+  }
+
+  function renderizarTodo() {
+    const filtro = (document.getElementById("filtroRetro")?.value || "").toLowerCase();
+    const tbodyRetro = document.getElementById("tbodyRetro");
+    const tbodyAsist = document.getElementById("tbodyAsistencia");
+    const tbodyInsc  = document.getElementById("tbodyInscrito");
+    tbodyRetro.innerHTML = "";
+    tbodyAsist.innerHTML = "";
+    tbodyInsc.innerHTML  = "";
+
+    let totalAsist = 0;
+    let totalInsc = 0;
+
+    db.registros.forEach(r => {
+      if (r.enAsistencia) totalAsist++;
+      if (r.enInscrito) totalInsc++;
+
+      const estatusActual = (r.estatus || "").toUpperCase();
+      const selectHtml = `<select class="${claseEstatus(estatusActual)}" onchange="cambiarEstatusRegistro(${r.id}, this.value)">
+        ${LISTA_ESTATUS.map(op => `<option value="${op}" ${op === estatusActual ? "selected" : ""}>${op}</option>`).join("")}
+      </select>`;
+
+      const celdasBase = construirCeldasFila(r, selectHtml);
+
+      const coincideFiltro = !filtro ||
+        (r.nombre || "").toLowerCase().includes(filtro) ||
+        (r.telefono || "").includes(filtro) ||
+        (r.marca || "").toLowerCase().includes(filtro) ||
+        (r.campus || "").toLowerCase().includes(filtro) ||
+        (r.carrera || "").toLowerCase().includes(filtro);
+
+      if (coincideFiltro) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = celdasBase + `<td><button class="red" style="padding:3px 7px;" onclick="eliminarRegistro(${r.id})">X</button></td>`;
+        tbodyRetro.appendChild(tr);
+      }
+
+      if (r.enAsistencia) {
+        const trA = document.createElement("tr");
+        trA.innerHTML = celdasBase;
+        tbodyAsist.appendChild(trA);
+      }
+
+      if (r.enInscrito) {
+        const trI = document.createElement("tr");
+        trI.innerHTML = celdasBase;
+        tbodyInsc.appendChild(trI);
+      }
+    });
+
+    // Actualizar RESUMEN
+    const metaA = db.config.metaAsist;
+    const metaI = db.config.metaInsc;
+    const avA = metaA > 0 ? (totalAsist / metaA) * 100 : 0;
+    const avI = metaI > 0 ? (totalInsc / metaI) * 100 : 0;
+    const comision = calcularComisionMensual(metaA, totalAsist, metaI, totalInsc);
+
+    document.getElementById("resTmkLabel").textContent = `TMK: ${db.config.tmkActivo}`;
+    document.getElementById("resPeriodoLabel").textContent = `PERIODO: ${db.config.periodo}`;
+    document.getElementById("resComisionLabel").textContent = `COMISIÓN ESTIMADA: $${comision.toLocaleString("es-MX")}`;
+    document.getElementById("resMetaAsist").textContent = metaA;
+    document.getElementById("resNumAsist").textContent = totalAsist;
+    document.getElementById("resPorcAsist").textContent = avA.toFixed(1) + "%";
+    document.getElementById("resMetaInsc").textContent = metaI;
+    document.getElementById("resNumInsc").textContent = totalInsc;
+    document.getElementById("resPorcInsc").textContent = avI.toFixed(1) + "%";
+
+    const partesPeriodo = db.config.periodo.split(" DE ");
+    const mesRef = partesPeriodo[0] || MESES[new Date().getMonth()];
+    const anioRef = Number(partesPeriodo[1]) || new Date().getFullYear();
+    const cuatri = calcularCuatrimestral(mesRef, anioRef);
+    document.getElementById("resCuatriAsist").textContent = (cuatri.cPorcAsist * 100).toFixed(1) + "%";
+    document.getElementById("resCuatriInsc").textContent = (cuatri.cPorcInsc * 100).toFixed(1) + "%";
+
+    renderizarHistoricos();
+  }
+
+  // === CIERRE DE MES (GuardarMes) ===
+  function cerrarMes() {
+    if (db.registros.length === 0) {
+      return alert("No hay registros en CUADRO DE RETRO para archivar.");
+    }
+    const periodo = db.config.periodo;
+    if (!confirm(`Se archivarán ${db.registros.length} registros de ${periodo} y se limpiarán las hojas actuales. ¿Continuar?`)) return;
+
+    const metaA = db.config.metaAsist;
+    const numA = db.registros.filter(r => r.enAsistencia).length;
+    const metaI = db.config.metaInsc;
+    const numI = db.registros.filter(r => r.enInscrito).length;
+    const comision = calcularComisionMensual(metaA, numA, metaI, numI);
+
+    const cierreObj = {
+      periodo,
+      metaAsist: metaA,
+      numAsist: numA,
+      avanceAsist: metaA > 0 ? ((numA / metaA) * 100).toFixed(1) + "%" : "0.0%",
+      metaInsc: metaI,
+      numInsc: numI,
+      avanceInsc: metaI > 0 ? ((numI / metaI) * 100).toFixed(1) + "%" : "0.0%",
+      comision,
+      registros: JSON.parse(JSON.stringify(db.registros)),
+      cuatrimestre: null
+    };
+
+    db.historicos.push(cierreObj);
+
+    const partes = periodo.split(" DE ");
+    const mesCerrado = partes[0];
+    const anioCerrado = Number(partes[1]);
+    const cuatri = calcularCuatrimestral(mesCerrado, anioCerrado);
+    if (cuatri.esFin) {
+      cierreObj.cuatrimestre = cuatri;
+    }
+
+    // Limpiar activos y avanzar mes
+    db.registros = [];
+    const idxMes = MESES.indexOf(mesCerrado);
+    const sigMes = MESES[(idxMes + 1) % 12];
+    const sigAnio = idxMes === 11 ? anioCerrado + 1 : anioCerrado;
+    db.config.periodo = `${sigMes} DE ${sigAnio}`;
+
+    cargarConfigEnUI();
+    renderizarTodo();
+    guardarEnGitHub();
+    alert(`Cierre de ${periodo} guardado correctamente.\nComisión obtenida: $${comision.toLocaleString("es-MX")}`);
+  }
+
+  function renderizarHistoricos() {
+    const cont = document.getElementById("contenedorHistoricos");
+    if (db.historicos.length === 0) {
+      cont.innerHTML = "<p style='color:#64748b;'>Aún no hay meses cerrados en CUADROS HISTÓRICOS.</p>";
+      return;
+    }
+    cont.innerHTML = db.historicos.map(h => `
+      <div class="hist-header">
+        <span>${h.periodo}</span>
+        <span>Meta Asist: ${h.metaAsist} | No. Asist: ${h.numAsist} (${h.avanceAsist})</span>
+        <span>Meta Insc: ${h.metaInsc} | No. Insc: ${h.numInsc} (${h.avanceInsc})</span>
+        <span style="color:#15803d;">Comisión: $${h.comision.toLocaleString("es-MX")}</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>FECHA</th><th>HORA</th><th>EJECUTIVO/A</th><th>URL SIBILA</th><th>NOMBRE</th><th>TELÉFONO</th>
+              <th>CORREO</th><th>MARCA</th><th>CAMPUS</th><th>LÍNEA DE INTERÉS</th><th>MODALIDAD</th><th>CARRERA</th>
+              <th>PROM.</th><th>CICLO</th><th>ASESOR ASIGNADO</th><th>FECHA Y HORA DE CITA</th><th>ESTATUS</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${h.registros.map(r => `<tr>${construirCeldasFila(r, `<span class="${claseEstatus(r.estatus)}" style="padding:2px 6px; border-radius:4px;">${r.estatus}</span>`)}</tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+      ${h.cuatrimestre ? `<div class="hist-cuatri">
+        <span>Cuatrimestre (${h.cuatrimestre.etiqueta})</span>
+        <span>Meta Asist: ${h.cuatrimestre.cMetaAsist} | Avance: ${h.cuatrimestre.cNumAsist} (${(h.cuatrimestre.cPorcAsist*100).toFixed(1)}%)</span>
+        <span>Meta Insc: ${h.cuatrimestre.cMetaInsc} | Avance: ${h.cuatrimestre.cNumInsc} (${(h.cuatrimestre.cPorcInsc*100).toFixed(1)}%)</span>
+      </div>` : ""}
+    `).join("");
+  }
+
+  // === EXPORTAR EXCEL MULTI-HOJA (.XLSX) CON LAS 17 COLUMNAS ===
+  function exportarExcelCompleto() {
+    const wb = XLSX.utils.book_new();
+    const mapFila = r => ({
+      "FECHA": r.fecha || "",
+      "HORA": r.hora || "",
+      "EJECUTIVO/A": r.ejecutivo || "",
+      "URL SIBILA": r.urlSibila || "",
+      "NOMBRE": r.nombre || "",
+      "TELEFONO": r.telefono || "",
+      "CORREO": r.correo || "",
+      "MARCA": r.marca || "",
+      "CAMPUS": r.campus || "",
+      "LINEA DE INTERES": r.area || "",
+      "MODALIDAD": r.modalidad || "",
+      "CARRERA": r.carrera || "",
+      "PROMEDIO": r.promedio || "",
+      "CICLO": r.ciclo || "",
+      "ASESOR ASIGNADO": r.asesor || "",
+      "FECHA Y HORA DE CITA": r.cita || "",
+      "ESTATUS": r.estatus || ""
+    });
+
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(db.registros.map(mapFila)), "CUADRO DE RETRO");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(db.registros.filter(r => r.enAsistencia).map(mapFila)), "ASISTENCIA");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(db.registros.filter(r => r.enInscrito).map(mapFila)), "INSCRITO");
+
+    const histRows = [];
+    db.historicos.forEach(h => {
+      histRows.push({
+        "FECHA": h.periodo,
+        "HORA": `Meta Asist: ${h.metaAsist}`,
+        "EJECUTIVO/A": `Asist: ${h.numAsist} (${h.avanceAsist})`,
+        "URL SIBILA": `Meta Insc: ${h.metaInsc}`,
+        "NOMBRE": `Insc: ${h.numInsc} (${h.avanceInsc})`,
+        "TELEFONO": `Comisión: $${h.comision}`
+      });
+      h.registros.forEach(r => histRows.push(mapFila(r)));
+      histRows.push({});
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(histRows), "CUADROS HISTORICOS");
+    XLSX.writeFile(wb, `Libro_Registros_${db.config.periodo.replace(/\s+/g, "_")}.xlsx`);
+  }
+</script>
+</body>
+</html>
