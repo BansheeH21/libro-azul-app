@@ -71,6 +71,8 @@
   <div class="top-actions hidden" id="headerActions">
     <span class="status-pill" id="syncStatus">Sincronizado</span>
     <button class="green" onclick="guardarEnGitHub()">Guardar en Nube</button>
+    <button class="purple" onclick="document.getElementById('inputImportarExcel').click()">Importar Zoho / Excel</button>
+    <input type="file" id="inputImportarExcel" accept=".xlsx,.xls,.csv" class="hidden" onchange="importarDesdeExcel(event)" />
     <button onclick="exportarExcelCompleto()">Exportar .XLSX</button>
     <button class="red" onclick="cerrarSesion()">Salir</button>
   </div>
@@ -588,26 +590,36 @@
       });
       if (res.status === 404) {
         fileSha = null;
+        const respaldoLocal = localStorage.getItem("libro_azul_backup");
+        if (respaldoLocal) db = JSON.parse(respaldoLocal);
         setStatus("BD Nueva (Sin guardar aún)");
         cargarConfigEnUI();
         renderizarTodo();
         return;
       }
-      if (!res.ok) throw new Error("HTTP " + res.status);
+      if (!res.ok) {
+        const errInfo = await res.json().catch(() => ({}));
+        throw new Error(`HTTP ${res.status}: ${errInfo.message || "Sin detalle"}`);
+      }
       const data = await res.json();
       fileSha = data.sha;
-      db = JSON.parse(b64ToUtf8(data.content));
+      const contenido = b64ToUtf8(data.content).trim();
+      if (contenido) {
+        db = JSON.parse(contenido);
+        localStorage.setItem("libro_azul_backup", JSON.stringify(db));
+      }
       setStatus("Sincronizado");
       cargarConfigEnUI();
       renderizarTodo();
     } catch (e) {
       setStatus("Error de conexión");
-      alert("No se pudo conectar con el repositorio privado. Verifica usuario, nombre del repo y token.");
+      alert(`No se pudo conectar con el repositorio privado.\nDetalle: ${e.message}`);
       console.error(e);
     }
   }
 
   async function guardarEnGitHub() {
+    localStorage.setItem("libro_azul_backup", JSON.stringify(db));
     const token = sessionStorage.getItem("gh_pat");
     setStatus("Guardando...");
     const body = {
@@ -626,13 +638,16 @@
         },
         body: JSON.stringify(body)
       });
-      if (!res.ok) throw new Error("HTTP " + res.status);
+      if (!res.ok) {
+        const errInfo = await res.json().catch(() => ({}));
+        throw new Error(`HTTP ${res.status}: ${errInfo.message || "Sin detalle"}`);
+      }
       const data = await res.json();
       fileSha = data.content.sha;
       setStatus("Guardado ✓");
     } catch (e) {
       setStatus("Error al guardar");
-      alert("Error al guardar en GitHub. Si abriste el sistema en otra PC, recarga primero.");
+      alert(`Error al guardar en GitHub (respaldado localmente en este navegador).\nDetalle: ${e.message}`);
       console.error(e);
     }
   }
@@ -1053,6 +1068,126 @@
         <span>Meta Insc: ${h.cuatrimestre.cMetaInsc} | Avance: ${h.cuatrimestre.cNumInsc} (${(h.cuatrimestre.cPorcInsc*100).toFixed(1)}%)</span>
       </div>` : ""}
     `).join("");
+  }
+
+  // === IMPORTAR REGISTROS DESDE ZOHO CRM O EXCEL ===
+  function importarDesdeExcel(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: "array" });
+        const hoja = workbook.Sheets[workbook.SheetNames[0]];
+        const filas = XLSX.utils.sheet_to_json(hoja, { defval: "", raw: false });
+
+        if (!filas.length) {
+          return alert("El archivo está vacío o no tiene filas válidas.");
+        }
+
+        const limpiarTexto = txt => String(txt || "")
+          .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+          .trim().toUpperCase();
+
+        const mapearEstatusZoho = st => {
+          const u = limpiarTexto(st);
+          if (u === "CITADO" || u === "CITA CREADA") return "CITA CREADA";
+          if (u === "ASISTIDO" || u === "ASISTENCIA") return "ASISTENCIA";
+          if (u === "INSCRITO") return "INSCRITO";
+          if (u === "INVIABLE") return "INVIABLE";
+          if (u === "CANCELADA") return "CANCELADA";
+          if (u === "CNA") return "CNA";
+          if (u === "ANC") return "ANC";
+          return "SEGUIMIENTO";
+        };
+
+        const mapearMarcaZoho = m => {
+          const u = limpiarTexto(m);
+          if (u.includes("CONCORDIA")) return "UNIVERSIDAD LA CONCORDIA";
+          return u || "PENDIENTE";
+        };
+
+        const mapearModalidadZoho = mod => {
+          const u = limpiarTexto(mod);
+          if (u === "MIXTA" || u === "EJECUTIVA") return "EJECUTIVA";
+          if (u === "ESCOLARIZADA" || u === "PRESENCIAL") return "PRESENCIAL";
+          if (u === "ONLINE" || u === "EN LINEA") return "ONLINE";
+          return u || "SIN DEFINIR";
+        };
+
+        let importados = 0;
+
+        filas.forEach((f, idx) => {
+          // Soporta tanto exportaciones de Zoho CRM como respaldos propios de Libro Azul
+          const nombre = limpiarTexto(f["NOMBRE DE CONTACTO"] || f["NOMBRE"] || f["NOMBRE DE OPORTUNIDAD"]);
+          let tel = String(f["MÓVIL"] || f["MOVIL"] || f["TELEFONO"] || f["TELÉFONO"] || "").replace(/\D/g, "");
+          if (tel.length === 13 && tel.startsWith("521")) tel = tel.slice(3);
+          if (tel.length === 12 && tel.startsWith("52")) tel = tel.slice(2);
+
+          if (!nombre || !tel) return;
+
+          // Fecha y Hora
+          const creacion = String(f["FECHA DE CREACIÓN DE CITA ACTUAL"] || f["FECHA DE CREACION DE CITA ACTUAL"] || "").trim();
+          let fecha = String(f["FECHA"] || "").trim();
+          let hora = String(f["HORA"] || "").trim();
+
+          if (creacion && !fecha) {
+            const partes = creacion.split(/\s+/);
+            fecha = partes[0] || "";
+            hora = partes[1] ? (partes[1].length === 5 ? partes[1] + ":00" : partes[1]) : "00:00:00";
+          }
+          if (!fecha) {
+            const ahora = new Date();
+            fecha = ahora.toLocaleDateString("es-MX", { day: "2-digit", month: "2-digit", year: "numeric" });
+            hora = hora || ahora.toTimeString().slice(0, 8);
+          }
+
+          const estatus = mapearEstatusZoho(f["ETAPA"] || f["ESTATUS"]);
+          const campusRaw = limpiarTexto(f["CAMPUS"]).replace(/^PLANTEL\s+/, "");
+          const carreraRaw = limpiarTexto(f["PROGRAMA ACADÉMICO"] || f["PROGRAMA ACADEMICO"] || f["CARRERA"]).replace(/\s+[CS]$/, "");
+          const cicloRaw = limpiarTexto(f["CICLO COMERCIAL"] || f["CICLO"]).replace(/^20/, "");
+
+          db.registros.push({
+            id: Date.now() + idx,
+            fecha,
+            hora: hora || "00:00:00",
+            ejecutivo: (db.config.nombreCompleto || "SIN EJECUTIVO").toUpperCase(),
+            urlSibila: String(f["URL SIBILA"] || "SIN URL").trim(),
+            nombre,
+            telefono: tel,
+            correo: limpiarTexto(f["CORREO ELECTRÓNICO"] || f["CORREO ELECTRONICO"] || f["CORREO"]) || "SIN CORREO",
+            marca: mapearMarcaZoho(f["MARCA"]),
+            campus: campusRaw || "PENDIENTE",
+            area: limpiarTexto(f["GRADO ACADÉMICO"] || f["GRADO ACADEMICO"] || f["LINEA DE INTERES"]) || "SIN DEFINIR",
+            modalidad: mapearModalidadZoho(f["MODALIDAD OPERATIVA"] || f["MODALIDAD"]),
+            carrera: carreraRaw || "SIN DEFINIR",
+            promedio: limpiarTexto(f["PROMEDIO"]) || "N/A",
+            ciclo: cicloRaw || "PENDIENTE",
+            asesor: limpiarTexto(f["ASESOR ASIGNADO"]) || "SIN ASIGNAR",
+            cita: limpiarTexto(f["(FE) FECHA DE CITA PROGRAMADA"] || f["FECHA Y HORA DE CITA"]) || "SIN CITA",
+            estatus,
+            enAsistencia: estatus === "ASISTENCIA",
+            enInscrito: estatus === "INSCRITO"
+          });
+          importados++;
+        });
+
+        event.target.value = "";
+        if (importados === 0) {
+          return alert("No se encontraron filas con Nombre y Teléfono válidos en el archivo.");
+        }
+
+        renderizarTodo();
+        guardarEnGitHub();
+        alert(`Se importaron ${importados} registros correctamente y se guardaron en la nube.`);
+      } catch (err) {
+        console.error(err);
+        alert("Error al leer el archivo Excel/CSV. Verifica que no esté dañado.");
+      }
+    };
+    reader.readAsArrayBuffer(file);
   }
 
   // === EXPORTAR EXCEL MULTI-HOJA (.XLSX) CON LAS 17 COLUMNAS ===
